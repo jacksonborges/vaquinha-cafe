@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!-- ... existing code ... -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,6 +12,7 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -45,66 +45,125 @@
   </script>
 
   <style>
-    /* Estilos finos para scrollbar e transições suaves estilo Power BI */
+    /* Variáveis de tema (Modo Escuro padrão e Modo Claro de alto contraste) */
+    :root {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-alt: #0f172a;
+      --bg-input: #0f172a;
+      --bg-header: #1c120c;
+      --bg-header-elevated: #2c1d14;
+      --border-subtle: #334155;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-gold: #f59e0b;
+      --accent-teal: #14b8a6;
+      --accent-rose: #f43f5e;
+      --accent-sky: #06b6d4;
+      --shadow-card: 0 4px 12px -2px rgba(0, 0, 0, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.25);
+      --slicer-active-bg: #f59e0b;
+      --slicer-active-text: #1c120c;
+      --scrollbar-track: #0f172a;
+      --scrollbar-thumb: #334155;
+      --scrollbar-thumb-hover: #475569;
+    }
+
+    html.light-theme {
+      --bg-page: #f3f2f1;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-input: #fafaf9;
+      --bg-header: #2c1d14;
+      --bg-header-elevated: #3e291d;
+      --border-subtle: #e1dfdd;
+      --border-strong: #d6d3d1;
+      --text-primary: #1c1917;
+      --text-secondary: #44403c;
+      --text-muted: #78716c;
+      --accent-gold: #d97706;
+      --accent-teal: #0d9488;
+      --accent-rose: #e11d48;
+      --accent-sky: #0891b2;
+      --shadow-card: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.06), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.04);
+      --slicer-active-bg: #2c1d14;
+      --slicer-active-text: #ffffff;
+      --scrollbar-track: #f3f2f1;
+      --scrollbar-thumb: #c8c6c4;
+      --scrollbar-thumb-hover: #8a8886;
+    }
+
     body {
-      background-color: #f3f2f1;
-      color: #252423;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .pbi-card {
-      background: #ffffff;
-      border: 1px solid #e1dfdd;
-      border-radius: 10px;
-      box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.06), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.04);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .pbi-card:hover {
-      box-shadow: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.09), 0 0.6px 1.8px 0 rgba(0, 0, 0, 0.06);
-    }
-    .slicer-btn.active {
-      background-color: #2c1d14;
+
+    .app-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
       color: #ffffff;
-      border-color: #2c1d14;
-      font-weight: 600;
     }
-    /* Custom scrollbar */
+
+    .pbi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pbi-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .themed-input {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .themed-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .slicer-btn {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .slicer-btn.active {
+      background-color: var(--slicer-active-bg);
+      color: var(--slicer-active-text);
+      border-color: var(--slicer-active-bg);
+      font-weight: 700;
+    }
+
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f3f2f1;
+      background: var(--scrollbar-track);
     }
     ::-webkit-scrollbar-thumb {
-      background: #c8c6c4;
+      background: var(--scrollbar-thumb);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #8a8886;
+      background: var(--scrollbar-thumb-hover);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-coffee-950">
-
-  <!-- Toast / Notificação Flutuante (Substitui alert()) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
-    <div class="bg-coffee-950 text-white px-4 py-3 rounded-xl shadow-xl border border-amber-500/30 flex items-center gap-3 text-sm font-medium">
-      <span id="toastIcon" class="text-amber-400 text-lg">✔</span>
-      <span id="toastMessage">Ação realizada com sucesso!</span>
-      <button
-        id="toastUndoBtn"
-        onclick="undoLastAction()"
-        class="hidden ml-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-coffee-950 text-xs font-bold transition cursor-pointer"
-      >
-        Desfazer
-      </button>
-    </div>
-  </div>
-
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-400 selection:text-coffee-950">
+<!-- ... existing code ... -->
   <!-- Modal de Confirmação para Retirar Participante (Substitui confirm()) -->
-  <div id="removeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-stone-200 transform transition-all">
+  <div id="removeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="pbi-card max-w-md w-full p-5 shadow-2xl transform transition-all">
       <div class="flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <polyline points="3 6 5 6 21 6"></polyline>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -113,16 +172,17 @@
           </svg>
         </div>
         <div class="flex-1">
-          <h3 class="text-base font-bold text-stone-900">Retirar Participante</h3>
-          <p class="text-sm text-stone-600 mt-1">
-            Deseja realmente retirar <strong id="removeModalName" class="text-stone-900">Participante</strong> da Vaquinha do Café? Os totais e gráficos serão recalculados automaticamente.
+          <h3 class="text-base font-bold" style="color: var(--text-primary)">Retirar Participante</h3>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            Deseja realmente retirar <strong id="removeModalName" style="color: var(--text-primary)">Participante</strong> da Vaquinha do Café? A meta dinâmica e os gráficos serão recalculados automaticamente.
           </p>
         </div>
       </div>
       <div class="mt-5 flex items-center justify-end gap-2.5">
         <button
           onclick="closeRemoveModal()"
-          class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition cursor-pointer"
+          class="px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer"
+          style="background-color: var(--bg-surface-alt); color: var(--text-secondary); border-color: var(--border-subtle)"
         >
           Cancelar
         </button>
@@ -138,10 +198,10 @@
   </div>
 
   <!-- Modal de Confirmação para Novo Mês (Zerar Pagamentos) -->
-  <div id="newMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-stone-200 transform transition-all">
+  <div id="newMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="pbi-card max-w-md w-full p-5 shadow-2xl transform transition-all">
       <div class="flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -150,16 +210,17 @@
           </svg>
         </div>
         <div class="flex-1">
-          <h3 class="text-base font-bold text-stone-900">Iniciar Novo Mês (Zerar Pagamentos)</h3>
-          <p class="text-sm text-stone-600 mt-1">
-            Todos os <strong id="newMonthModalCount" class="text-stone-900">8</strong> participantes cadastrados serão mantidos, mas todos voltarão para o status <strong class="text-rose-600">PENDENTE</strong> com Valor Pago = <strong>R$ 0,00</strong>.
+          <h3 class="text-base font-bold" style="color: var(--text-primary)">Iniciar Novo Mês (Zerar Pagamentos)</h3>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            Todos os <strong id="newMonthModalCount" style="color: var(--text-primary)">8</strong> participantes cadastrados serão mantidos, e os participantes ativos voltarão para <strong class="text-rose-500">PENDENTE</strong> (Valor Pago = <strong>R$ 0,00</strong>), preservando quem estiver em <strong>FÉRIAS</strong>.
           </p>
         </div>
       </div>
       <div class="mt-5 flex items-center justify-end gap-2.5">
         <button
           onclick="closeNewMonthModal()"
-          class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition cursor-pointer"
+          class="px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer"
+          style="background-color: var(--bg-surface-alt); color: var(--text-secondary); border-color: var(--border-subtle)"
         >
           Cancelar
         </button>
@@ -174,17 +235,17 @@
   </div>
 
   <!-- Banner de Virada Automática de Mês -->
-  <div id="autoResetBanner" class="hidden bg-amber-100 border-b border-amber-300 text-coffee-950">
+  <div id="autoResetBanner" class="hidden bg-amber-500/20 border-b border-amber-500/40" style="color: var(--text-primary)">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
       <div class="flex items-center gap-2">
         <span class="text-base">🗓️</span>
         <span>
-          <strong>Novo ciclo mensal iniciado (<span id="autoResetMonthLabel">DEZEMBRO / 2026</span>):</strong> Todos os participantes cadastrados foram reiniciados automaticamente para <strong>PENDENTE</strong> (R$ 0,00 pago).
+          <strong>Novo ciclo mensal iniciado (<span id="autoResetMonthLabel">DEZEMBRO / 2026</span>):</strong> Os participantes ativos foram reiniciados automaticamente para <strong>PENDENTE</strong> (R$ 0,00 pago).
         </span>
       </div>
       <button
         onclick="dismissAutoResetBanner()"
-        class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-coffee-950 font-bold text-xs shrink-0 cursor-pointer transition"
+        class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-coffee-950 font-bold text-xs shrink-0 cursor-pointer transition"
       >
         Entendi ✕
       </button>
@@ -192,7 +253,7 @@
   </div>
 
   <!-- Cabeçalho Executivo Estilo Power BI Service -->
-  <header class="bg-coffee-950 text-white border-b border-coffee-800 sticky top-0 z-30 shadow-md">
+  <header class="app-header sticky top-0 z-30 shadow-md">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       
       <!-- Identidade e Título -->
@@ -206,17 +267,30 @@
               Vaquinha do Café — <span id="headerMonthTitle" class="text-amber-300">DEZEMBRO / 2026</span>
             </h1>
             <span class="text-[11px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-              Ciclo Mensal Automático
+              Meta Dinâmica & Férias
             </span>
           </div>
           <p class="text-xs text-stone-300 mt-0.5">
-            Cota padrão: <strong class="text-amber-300">R$ 30,00</strong> • Base cadastrada: <span id="headerTotalParticipants">8</span> participantes
+            Cota padrão: <strong class="text-amber-300">R$ 30,00</strong> • Ativos: <strong id="headerActiveParticipants" class="text-white">8</strong> de <span id="headerTotalParticipants">8</span> cadastrados
           </p>
         </div>
       </div>
 
-      <!-- Ações Rápidas: Chave PIX + Novo Mês + Cobrança WhatsApp + CSV -->
+      <!-- Ações Rápidas: Modo Escuro/Claro + Chave PIX + Novo Mês + Cobrança WhatsApp + CSV + Exportar HTML -->
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Botão Alternar Modo Escuro / Modo Claro -->
+        <button
+          onclick="toggleTheme()"
+          id="btnToggleTheme"
+          type="button"
+          class="bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-400/40 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+          title="Alternar entre Modo Escuro e Modo Claro"
+          aria-label="Alternar entre Modo Escuro e Modo Claro"
+        >
+          <span id="themeToggleIcon" class="text-sm">☀️</span>
+          <span id="themeToggleText">Modo Claro</span>
+        </button>
+
         <!-- Box Chave PIX -->
         <div class="flex items-center bg-coffee-900 border border-coffee-700 rounded-xl p-1 pl-3 gap-2">
           <div class="text-xs">
@@ -241,19 +315,19 @@
         <button
           onclick="openNewMonthModal()"
           class="bg-coffee-800 hover:bg-coffee-700 active:scale-95 text-amber-300 border border-amber-500/40 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-          title="Zerar todos os pagamentos para iniciar um novo mês mantendo os participantes"
+          title="Zerar pagamentos dos participantes ativos para iniciar um novo mês"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
-          <span>Novo Mês (Zerar Pagamentos)</span>
+          <span>Novo Mês</span>
         </button>
 
         <!-- Botão Copiar Cobrança WhatsApp -->
         <button
           onclick="copyWhatsAppReminder()"
-          class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+          class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
           title="Copiar mensagem pronta com lista de pendentes e chave PIX"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -275,6 +349,15 @@
           </svg>
           <span>CSV</span>
         </button>
+
+        <!-- Botão Exportar HTML Snapshot (GitHub Pages) -->
+        <button
+          onclick="exportHtmlSnapshot()"
+          class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+          title="Baixar index.html com o estado atual (pagos, férias e tema) para publicar no GitHub Pages"
+        >
+          <span>🌐 Exportar HTML</span>
+        </button>
       </div>
     </div>
   </header>
@@ -288,53 +371,64 @@
       <!-- Slicer 1: Filtro por Status -->
       <div class="pbi-card p-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-coffee-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary)">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
             </svg>
             Segmentação: Status
           </h2>
-          <button onclick="resetFilters()" class="text-[11px] text-coffee-700 hover:underline font-medium cursor-pointer">
+          <button onclick="resetFilters()" class="text-[11px] text-amber-500 hover:underline font-semibold cursor-pointer">
             Limpar
           </button>
         </div>
-        <div class="grid grid-cols-3 lg:grid-cols-1 gap-2" id="statusSlicerGroup">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2" id="statusSlicerGroup">
           <button
             data-status="TODOS"
             onclick="setStatusFilter('TODOS')"
-            class="slicer-btn active w-full text-left px-3 py-2.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-100 transition flex items-center justify-between cursor-pointer"
+            class="slicer-btn active w-full text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition flex items-center justify-between cursor-pointer"
           >
-            <span>Todos os Registros</span>
-            <span id="badgeCountAll" class="px-2 py-0.5 rounded-full text-[11px] bg-stone-200/80 text-stone-800 font-bold">8</span>
+            <span>Todos</span>
+            <span id="badgeCountAll" class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background-color: rgba(148,163,184,0.2); color: inherit">8</span>
           </button>
           <button
             data-status="PAGO"
             onclick="setStatusFilter('PAGO')"
-            class="slicer-btn w-full text-left px-3 py-2.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-100 transition flex items-center justify-between cursor-pointer"
+            class="slicer-btn w-full text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition flex items-center justify-between cursor-pointer"
           >
             <span class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
               PAGO
             </span>
-            <span id="badgeCountPaid" class="px-2 py-0.5 rounded-full text-[11px] bg-teal-50 text-teal-700 font-bold">0</span>
+            <span id="badgeCountPaid" class="px-2 py-0.5 rounded-full text-[11px] bg-teal-500/15 text-teal-500 font-bold">0</span>
           </button>
           <button
             data-status="PENDENTE"
             onclick="setStatusFilter('PENDENTE')"
-            class="slicer-btn w-full text-left px-3 py-2.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-100 transition flex items-center justify-between cursor-pointer"
+            class="slicer-btn w-full text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition flex items-center justify-between cursor-pointer"
           >
             <span class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
               PENDENTE
             </span>
-            <span id="badgeCountPending" class="px-2 py-0.5 rounded-full text-[11px] bg-rose-50 text-rose-700 font-bold">8</span>
+            <span id="badgeCountPending" class="px-2 py-0.5 rounded-full text-[11px] bg-rose-500/15 text-rose-500 font-bold">8</span>
+          </button>
+          <button
+            data-status="FÉRIAS"
+            onclick="setStatusFilter('FÉRIAS')"
+            class="slicer-btn w-full text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition flex items-center justify-between cursor-pointer"
+          >
+            <span class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+              FÉRIAS
+            </span>
+            <span id="badgeCountVacation" class="px-2 py-0.5 rounded-full text-[11px] bg-cyan-500/15 text-cyan-500 font-bold">0</span>
           </button>
         </div>
       </div>
 
       <!-- Slicer 2: Busca Rápida por Participante -->
       <div class="pbi-card p-4">
-        <label for="searchInput" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-2.5">
+        <label for="searchInput" class="block text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-secondary)">
           🔍 Buscar Participante
         </label>
         <div class="relative">
@@ -343,12 +437,13 @@
             id="searchInput"
             oninput="handleSearch(this.value)"
             placeholder="Digite um nome (ex: Jackson)..."
-            class="w-full pl-3 pr-8 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-stone-50"
+            class="themed-input w-full pl-3 pr-8 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <button
             id="clearSearchBtn"
             onclick="clearSearch()"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold cursor-pointer"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold cursor-pointer"
+            style="color: var(--text-muted)"
             title="Limpar busca"
           >
             ✕
@@ -358,50 +453,50 @@
 
       <!-- Parâmetros da Meta & Novo Participante -->
       <div class="pbi-card p-4 flex flex-col gap-3.5">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+        <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary)">
           ⚙️ Parâmetros & Gestão
         </h2>
 
         <!-- Mês de Referência -->
         <div>
-          <label for="referenceMonthInput" class="block text-xs font-medium text-stone-600 mb-1">
+          <label for="referenceMonthInput" class="block text-xs font-medium mb-1" style="color: var(--text-secondary)">
             Mês de Referência
           </label>
           <input
             type="month"
             id="referenceMonthInput"
             onchange="updateReferenceMonth(this.value)"
-            class="w-full px-3 py-1.5 text-sm font-semibold border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-stone-50"
+            class="themed-input w-full px-3 py-1.5 text-sm font-semibold border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
-          <p class="text-[11px] text-stone-500 mt-1">
-            Zera automaticamente ao virar o mês do calendário.
+          <p class="text-[11px] mt-1" style="color: var(--text-muted)">
+            Zera pagamentos ativos ao virar o mês do calendário.
           </p>
         </div>
 
-        <!-- Editar Meta Geral -->
+        <!-- Meta Geral Dinâmica -->
         <div>
-          <label class="block text-xs font-medium text-stone-600 mb-1">
+          <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary)">
             Meta Geral do Mês (Dinâmica)
           </label>
-          <div class="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50/70 flex items-center justify-between">
+          <div class="px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 flex items-center justify-between gap-2">
             <div>
-              <span id="sidebarMetaGeralValor" class="text-base font-extrabold text-coffee-950">R$ 240,00</span>
-              <span id="sidebarMetaFormula" class="block text-[11px] text-stone-600">8 participantes · soma individual</span>
+              <span id="sidebarMetaGeralValor" class="text-base font-extrabold" style="color: var(--text-primary)">R$ 240,00</span>
+              <span id="sidebarMetaFormula" class="block text-[11px]" style="color: var(--text-muted)">8 ativos · soma individual</span>
             </div>
-            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200/80 text-coffee-950">
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 shrink-0">
               Auto
             </span>
           </div>
-          <p class="text-[11px] text-stone-500 mt-1">
-            Recalcula automaticamente ao adicionar, retirar ou editar cotas individuais.
+          <p id="sidebarVacationDiscountNote" class="text-[11px] mt-1" style="color: var(--text-muted)">
+            Desconta automaticamente cotas de quem está em FÉRIAS.
           </p>
         </div>
 
-        <hr class="border-stone-200" />
+        <hr style="border-color: var(--border-subtle)" />
 
         <!-- Adicionar Novo Participante -->
         <form onsubmit="addParticipant(event)" class="flex flex-col gap-2">
-          <label class="block text-xs font-medium text-stone-600">
+          <label class="block text-xs font-medium" style="color: var(--text-secondary)">
             + Adicionar Participante
           </label>
           <input
@@ -409,29 +504,30 @@
             id="newParticipantName"
             placeholder="Nome do colega..."
             required
-            class="w-full px-3 py-1.5 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-stone-50"
+            class="themed-input w-full px-3 py-1.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="newParticipantValue" class="block text-[10px] font-semibold text-stone-500 uppercase mb-0.5">Cota (R$)</label>
+              <label for="newParticipantValue" class="block text-[10px] font-semibold uppercase mb-0.5" style="color: var(--text-muted)">Cota (R$)</label>
               <input
                 type="number"
                 id="newParticipantValue"
                 value="30"
-                min="1"
+                min="0"
                 step="1"
                 required
-                class="w-full px-2.5 py-1.5 text-xs font-semibold border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-stone-50"
+                class="themed-input w-full px-2.5 py-1.5 text-xs font-semibold border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
-              <label for="newParticipantStatus" class="block text-[10px] font-semibold text-stone-500 uppercase mb-0.5">Status</label>
+              <label for="newParticipantStatus" class="block text-[10px] font-semibold uppercase mb-0.5" style="color: var(--text-muted)">Status</label>
               <select
                 id="newParticipantStatus"
-                class="w-full px-2 py-1.5 text-xs font-medium border border-stone-300 rounded-lg bg-stone-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                class="themed-input w-full px-2 py-1.5 text-xs font-medium border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
                 <option value="PENDENTE">PENDENTE</option>
                 <option value="PAGO">PAGO</option>
+                <option value="FÉRIAS">FÉRIAS</option>
               </select>
             </div>
           </div>
@@ -445,7 +541,8 @@
 
         <button
           onclick="restoreDefaultData()"
-          class="mt-1 w-full text-center text-[11px] text-stone-500 hover:text-coffee-800 underline cursor-pointer"
+          class="mt-1 w-full text-center text-[11px] hover:underline cursor-pointer"
+          style="color: var(--text-muted)"
         >
           Restaurar lista original (8 pendentes)
         </button>
@@ -461,75 +558,78 @@
         <!-- KPI 1: Total Arrecadado -->
         <div class="pbi-card p-4 border-l-4 border-l-teal-500 flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Total Arrecadado</span>
-            <span class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-sm">R$</span>
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted)">Total Arrecadado</span>
+            <span class="w-8 h-8 rounded-lg bg-teal-500/15 text-teal-500 flex items-center justify-center font-bold text-sm">R$</span>
           </div>
           <div class="my-2">
-            <div id="kpiArrecadado" class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            <div id="kpiArrecadado" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary)">
               R$ 0,00
             </div>
           </div>
-          <div class="text-xs text-stone-500 flex items-center justify-between">
-            <span>Cotas quitadas: <strong id="kpiCotasPagasText" class="text-teal-700">0 cotas</strong></span>
-            <span id="kpiFilterTag1" class="text-[10px] bg-stone-100 px-1.5 py-0.5 rounded text-stone-600">Base Completa</span>
+          <div class="text-xs flex items-center justify-between" style="color: var(--text-muted)">
+            <span>Cotas quitadas: <strong id="kpiCotasPagasText" class="text-teal-500">0 cotas</strong></span>
+            <span id="kpiFilterTag1" class="text-[10px] px-1.5 py-0.5 rounded font-medium" style="background-color: var(--bg-surface-alt); color: var(--text-secondary)">Base Completa</span>
           </div>
         </div>
 
         <!-- KPI 2: Falta Pagar / Saldo Pendente -->
         <div class="pbi-card p-4 border-l-4 border-l-rose-500 flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Falta Arrecadar</span>
-            <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">⏳</span>
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted)">Falta Arrecadar</span>
+            <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center font-bold text-sm">⏳</span>
           </div>
           <div class="my-2">
-            <div id="kpiFaltaBase" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">
+            <div id="kpiFaltaBase" class="text-2xl sm:text-3xl font-extrabold text-rose-500 tracking-tight">
               R$ 240,00
             </div>
           </div>
-          <div class="text-[11px] text-stone-500 leading-tight">
-            Filtro atual (<span id="kpiBaseTotalLabel">R$ 240,00</span>) • Falta p/ Meta Geral (<span id="kpiMetaGeralRef">R$ 240,00</span>): <strong id="kpiFaltaMetaGeral" class="text-stone-800">R$ 240,00</strong>
+          <div class="text-[11px] leading-tight" style="color: var(--text-muted)">
+            Filtro (<span id="kpiBaseTotalLabel">R$ 240,00</span>) • Meta (<span id="kpiMetaGeralRef">R$ 240,00</span>): <strong id="kpiFaltaMetaGeral" style="color: var(--text-primary)">R$ 240,00</strong>
           </div>
         </div>
 
-        <!-- KPI 3: Progresso da Meta -->
+        <!-- KPI 3: Meta Geral do Mês (Dinâmica) -->
         <div class="pbi-card p-4 border-l-4 border-l-amber-500 flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Meta Geral do Mês</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">🎯</span>
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted)">Meta Geral do Mês</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold text-sm">🎯</span>
           </div>
           <div class="my-1.5">
             <div class="flex items-baseline justify-between gap-2 flex-wrap">
-              <span id="kpiMetaGeralValor" class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">R$ 240,00</span>
-              <span class="text-xs font-bold text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-full" id="kpiPctGeralBadge">
+              <span id="kpiMetaGeralValor" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary)">R$ 240,00</span>
+              <span class="text-xs font-bold text-amber-500 bg-amber-500/15 px-2 py-0.5 rounded-full" id="kpiPctGeralBadge">
                 0,0% atingido
               </span>
             </div>
             <!-- Barra de Progresso Visual da Meta Geral Dinâmica -->
-            <div class="w-full bg-stone-200 rounded-full h-2.5 mt-2 overflow-hidden">
+            <div class="w-full rounded-full h-2.5 mt-2 overflow-hidden" style="background-color: var(--border-subtle)">
               <div id="kpiProgressBar" class="bg-gradient-to-r from-amber-500 to-teal-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
-          <div class="text-[11px] text-stone-500 flex justify-between">
-            <span id="kpiMetaFormulaResumo">8 participantes · soma individual</span>
-            <span>Pago: <strong id="kpiMetaPagoRef" class="text-teal-700">R$ 0,00</strong></span>
+          <div class="text-[11px] flex justify-between" style="color: var(--text-muted)">
+            <span id="kpiMetaFormulaResumo">8 ativos · soma individual</span>
+            <span>Pago: <strong id="kpiMetaPagoRef" class="text-teal-500">R$ 0,00</strong></span>
           </div>
         </div>
 
-        <!-- KPI 4: Participantes Pagos vs Pendentes -->
-        <div class="pbi-card p-4 border-l-4 border-l-coffee-800 flex flex-col justify-between">
+        <!-- KPI 4: Participantes Pagos vs Pendentes / Férias -->
+        <div class="pbi-card p-4 border-l-4 border-l-cyan-500 flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Adesão / Status</span>
-            <span class="w-8 h-8 rounded-lg bg-coffee-100 text-coffee-800 flex items-center justify-center font-bold text-sm">👥</span>
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted)">Adesão / Status</span>
+            <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-500 flex items-center justify-center font-bold text-sm">👥</span>
           </div>
-          <div class="my-2 flex items-baseline gap-2">
-            <span id="kpiPagosCount" class="text-2xl sm:text-3xl font-extrabold text-teal-600">0</span>
-            <span class="text-sm font-semibold text-stone-500">Pagos</span>
-            <span class="text-stone-300">/</span>
-            <span id="kpiPendentesCount" class="text-2xl sm:text-3xl font-extrabold text-rose-500">8</span>
-            <span class="text-sm font-semibold text-stone-500">Pendentes</span>
+          <div class="my-2 flex items-baseline gap-1.5 flex-wrap">
+            <span id="kpiPagosCount" class="text-2xl font-extrabold text-teal-500">0</span>
+            <span class="text-xs font-semibold" style="color: var(--text-muted)">Pagos</span>
+            <span style="color: var(--border-strong)">/</span>
+            <span id="kpiPendentesCount" class="text-2xl font-extrabold text-rose-500">8</span>
+            <span class="text-xs font-semibold" style="color: var(--text-muted)">Pend.</span>
+            <span style="color: var(--border-strong)">/</span>
+            <span id="kpiVacationCount" class="text-2xl font-extrabold text-cyan-500">0</span>
+            <span class="text-xs font-semibold" style="color: var(--text-muted)">Férias</span>
           </div>
-          <div class="text-xs text-stone-500">
-            Exibindo <strong id="kpiFilteredCount" class="text-stone-800">8</strong> de <strong id="kpiTotalCount" class="text-stone-800">8</strong> participantes
+          <div class="text-xs" style="color: var(--text-muted)">
+            Exibindo <strong id="kpiFilteredCount" style="color: var(--text-primary)">8</strong> de <strong id="kpiTotalCount" style="color: var(--text-primary)">8</strong> participantes
           </div>
         </div>
 
@@ -542,12 +642,12 @@
         <div class="pbi-card p-4 lg:col-span-5 flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <h3 class="text-sm font-bold text-stone-800">Distribuição Financeira (Base Atual)</h3>
-              <p class="text-xs text-stone-500">Proporção entre Valor Pago e Saldo Pendente</p>
+              <h3 class="text-sm font-bold" style="color: var(--text-primary)">Distribuição Financeira (Base Atual)</h3>
+              <p class="text-xs" style="color: var(--text-muted)">Proporção entre Valor Pago e Saldo Pendente</p>
             </div>
-            <div class="flex bg-stone-100 p-0.5 rounded-lg text-[11px] font-semibold">
-              <button id="donutModeFinance" onclick="setDonutMode('finance')" class="px-2 py-1 rounded-md bg-white text-stone-900 shadow-sm cursor-pointer">R$</button>
-              <button id="donutModePeople" onclick="setDonutMode('people')" class="px-2 py-1 rounded-md text-stone-600 hover:text-stone-900 cursor-pointer">Pessoas</button>
+            <div class="flex p-0.5 rounded-lg text-[11px] font-semibold" style="background-color: var(--bg-surface-alt); border: 1px solid var(--border-subtle)">
+              <button id="donutModeFinance" onclick="setDonutMode('finance')" class="px-2 py-1 rounded-md bg-amber-500 text-coffee-950 font-bold shadow-xs cursor-pointer">R$</button>
+              <button id="donutModePeople" onclick="setDonutMode('people')" class="px-2 py-1 rounded-md cursor-pointer" style="color: var(--text-secondary)">Pessoas</button>
             </div>
           </div>
           <div id="donutSvgContainer" class="flex-1 min-h-[240px] flex flex-col items-center justify-center">
@@ -559,10 +659,10 @@
         <div class="pbi-card p-4 lg:col-span-7 flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <h3 class="text-sm font-bold text-stone-800">Situação Individual por Participante (R$)</h3>
-              <p class="text-xs text-stone-500">Clique na barra do participante para alternar entre Pago e Pendente</p>
+              <h3 class="text-sm font-bold" style="color: var(--text-primary)">Situação Individual por Participante (R$)</h3>
+              <p class="text-xs" style="color: var(--text-muted)">Clique na barra do participante ativo para alternar entre Pago e Pendente</p>
             </div>
-            <span class="text-[11px] font-medium text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full">
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full" style="background-color: var(--bg-surface-alt); color: var(--text-secondary); border: 1px solid var(--border-subtle)">
               Interativo
             </span>
           </div>
@@ -575,21 +675,24 @@
 
       <!-- Linha 3: Tabela Detalhada Interativa -->
       <section class="pbi-card overflow-hidden">
-        <div class="p-4 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-stone-50/70">
+        <div class="p-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle)">
           <div>
-            <h3 class="text-sm font-bold text-stone-800 flex items-center gap-2">
-              📋 Detalhamento dos Participantes — <span id="tableMonthLabel">DEZEMBRO / 2026</span>
+            <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary)">
+              📋 Detalhamento dos Participantes — <span id="tableMonthLabel" class="text-amber-500">DEZEMBRO / 2026</span>
             </h3>
-            <p class="text-xs text-stone-500">
-              Use os botões de <strong>Ações</strong> para alternar o status de pagamento ou <strong>retirar</strong> um participante.
+            <p class="text-xs" style="color: var(--text-muted)">
+              Use <strong>Marcar Pago / Desfazer</strong>, <strong>🏖️ Férias / ↩️ Voltar</strong> (desconta da Meta Geral dinâmica) ou <strong>Retirar</strong>.
             </p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 font-semibold border border-teal-200">
+          <div class="flex items-center gap-2 flex-wrap text-xs">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500/15 text-teal-500 font-semibold border border-teal-500/30">
               ● PAGO
             </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-semibold border border-rose-200">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-500 font-semibold border border-rose-500/30">
               ● PENDENTE
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-500 font-semibold border border-cyan-500/30">
+              🏖️ FÉRIAS
             </span>
           </div>
         </div>
@@ -597,20 +700,20 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-stone-100/90 text-stone-600 text-[11px] uppercase tracking-wider border-b border-stone-200">
+              <tr class="text-[11px] uppercase tracking-wider border-b" style="background-color: var(--bg-surface-alt); color: var(--text-muted); border-color: var(--border-subtle)">
                 <th class="py-3 px-4 font-bold">#</th>
                 <th class="py-3 px-4 font-bold">Participante</th>
-                <th class="py-3 px-4 font-bold text-right">Valor Devido</th>
+                <th class="py-3 px-4 font-bold text-right">Cota / Devido</th>
                 <th class="py-3 px-4 font-bold text-right">Valor Pago</th>
                 <th class="py-3 px-4 font-bold text-right">Falta Pagar</th>
                 <th class="py-3 px-4 font-bold text-center">Status</th>
-                <th class="py-3 px-4 font-bold text-center">Ações (Status / Retirar)</th>
+                <th class="py-3 px-4 font-bold text-center">Ações (Pago / Férias / Retirar)</th>
               </tr>
             </thead>
-            <tbody id="participantsTableBody" class="divide-y divide-stone-200 text-sm">
+            <tbody id="participantsTableBody" class="divide-y text-sm" style="border-color: var(--border-subtle)">
               <!-- Preenchido dinamicamente via JS -->
             </tbody>
-            <tfoot id="participantsTableFoot" class="bg-stone-100/80 font-bold text-stone-800 text-xs border-t-2 border-stone-300">
+            <tfoot id="participantsTableFoot" class="font-bold text-xs border-t-2" style="background-color: var(--bg-surface-alt); color: var(--text-primary); border-color: var(--border-strong)">
               <!-- Totais dinâmicos -->
             </tfoot>
           </table>
@@ -621,23 +724,27 @@
   </div>
 
   <!-- Rodapé -->
-  <footer class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 text-xs text-stone-500 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-stone-200 mt-4">
+  <footer class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 text-xs flex flex-col sm:flex-row items-center justify-between gap-2 border-t mt-4" style="color: var(--text-muted); border-color: var(--border-subtle)">
     <div>
       ☕ <strong>Vaquinha do Café — <span id="footerMonthLabel">DEZEMBRO / 2026</span></strong> • Painel Analítico Interativo
     </div>
     <div>
-      Chave PIX Oficial: <span class="font-mono font-semibold text-coffee-800">71987072207</span>
+      Chave PIX Oficial: <span class="font-mono font-semibold text-amber-500">71987072207</span>
     </div>
   </footer>
 
   <!-- Script Principal com Dados Reais e Lógica de BI -->
   <script>
     // =========================================================================
-    // 1. DADOS INICIAIS (TODOS PENDENTES NO INÍCIO DO MÊS) E VIRADA AUTOMÁTICA
+    // 1. TEMA (MODO ESCURO / MODO CLARO), DADOS INICIAIS E VIRADA AUTOMÁTICA
     // =========================================================================
     const PIX_KEY = "71987072207";
     const COTA_PADRAO = 30;
-    const STORAGE_KEY = "vaquinha_cafe_mensal_pbi_v3";
+    const STORAGE_KEY = "vaquinha_cafe_mensal_pbi_v4";
+    const THEME_STORAGE_KEY = "vaquinha_cafe_theme_v1";
+
+    // Marcador injetado na exportação de snapshot HTML para GitHub Pages
+    const EMBEDDED_SNAPSHOT = null;
 
     const MONTH_NAMES_PT = [
       "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
@@ -646,15 +753,80 @@
 
     // Lista base da planilha Vaquinha de JULHO.xlsx (aba Controle) iniciando como PENDENTE no mês
     const INITIAL_PARTICIPANTS = [
-      { id: 1, nome: "Jackson",  valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 2, nome: "Julio",    valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 3, nome: "Enzo",     valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 4, nome: "Deivinho", valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 5, nome: "Jonathas", valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 6, nome: "Evilásio", valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 7, nome: "Fábio",    valorDevido: 30, valorPago: 0, status: "PENDENTE" },
-      { id: 8, nome: "Mateus",   valorDevido: 30, valorPago: 0, status: "PENDENTE" }
+      { id: 1, nome: "Jackson",  baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 2, nome: "Julio",    baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 3, nome: "Enzo",     baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 4, nome: "Deivinho", baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 5, nome: "Jonathas", baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 6, nome: "Evilásio", baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 7, nome: "Fábio",    baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" },
+      { id: 8, nome: "Mateus",   baseCota: 30, valorDevido: 30, valorPago: 0, status: "PENDENTE" }
     ];
+
+    function getInitialTheme() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === "light" || savedTheme === "dark") {
+          return savedTheme;
+        }
+      } catch (e) {
+        // Ignora erro de storage
+      }
+      if (EMBEDDED_SNAPSHOT && (EMBEDDED_SNAPSHOT.theme === "light" || EMBEDDED_SNAPSHOT.theme === "dark")) {
+        return EMBEDDED_SNAPSHOT.theme;
+      }
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        return "light";
+      }
+      return "dark";
+    }
+
+    let currentTheme = getInitialTheme();
+
+    function applyTheme(theme) {
+      currentTheme = theme === "light" ? "light" : "dark";
+      const htmlEl = document.documentElement;
+      if (currentTheme === "light") {
+        htmlEl.classList.add("light-theme");
+        htmlEl.classList.remove("dark");
+      } else {
+        htmlEl.classList.remove("light-theme");
+        htmlEl.classList.add("dark");
+      }
+
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+      } catch (e) {
+        // Ignora erro de storage
+      }
+
+      const iconEl = document.getElementById("themeToggleIcon");
+      const textEl = document.getElementById("themeToggleText");
+      if (iconEl && textEl) {
+        if (currentTheme === "dark") {
+          iconEl.textContent = "☀️";
+          textEl.textContent = "Modo Claro";
+        } else {
+          iconEl.textContent = "🌙";
+          textEl.textContent = "Modo Escuro";
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      if (typeof renderCharts === "function" && typeof getFilteredParticipants === "function") {
+        renderCharts(getFilteredParticipants());
+      }
+      showToast(
+        nextTheme === "dark" ? "Modo Escuro ativado." : "Modo Claro ativado.",
+        nextTheme === "dark" ? "🌙" : "☀️"
+      );
+    }
+
+    // Aplica o tema antes mesmo do primeiro paint para evitar flash
+    applyTheme(currentTheme);
 
     function getCurrentSystemYearMonth() {
       const now = new Date();
@@ -671,56 +843,89 @@
       return `${monthName} / ${year}`;
     }
 
+    function normalizeParticipant(p, idx = 0) {
+      const rawBase = parseFloat(p.baseCota ?? p.valorDevido);
+      const baseCota = isNaN(rawBase) || rawBase < 0 ? COTA_PADRAO : rawBase;
+      const status = p.status === "FÉRIAS" ? "FÉRIAS" : (p.status === "PAGO" ? "PAGO" : "PENDENTE");
+
+      if (status === "FÉRIAS") {
+        return {
+          id: p.id ?? idx + 1,
+          nome: String(p.nome || "Participante").trim(),
+          baseCota,
+          valorDevido: 0,
+          valorPago: 0,
+          status: "FÉRIAS"
+        };
+      }
+
+      const rawDue = parseFloat(p.valorDevido);
+      const valorDevido = isNaN(rawDue) || rawDue < 0 ? baseCota : rawDue;
+      const isPaid = status === "PAGO";
+      return {
+        id: p.id ?? idx + 1,
+        nome: String(p.nome || "Participante").trim(),
+        baseCota: valorDevido > 0 ? valorDevido : baseCota,
+        valorDevido,
+        valorPago: isPaid ? valorDevido : 0,
+        status: isPaid ? "PAGO" : "PENDENTE"
+      };
+    }
+
+    // Meta Geral Dinâmica: soma dos valores devidos ativos (quem está em FÉRIAS tem valorDevido = 0 e é descontado)
     function computeDynamicMetaGeral(participantsList) {
       if (!Array.isArray(participantsList)) return 0;
       return participantsList.reduce((sum, p) => {
+        if (p.status === "FÉRIAS") return sum;
         const val = parseFloat(p.valorDevido);
         return sum + (isNaN(val) || val < 0 ? 0 : val);
       }, 0);
     }
 
-    // Carrega dados salvos e verifica se houve virada de mês (YYYY-MM)
+    // Carrega dados salvos (ou snapshot embutido) e verifica virada de mês (YYYY-MM)
     function loadSavedState() {
       const currentYM = getCurrentSystemYearMonth();
       let autoResetTriggered = false;
+      let sourcePayload = null;
 
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.participants)) {
-            const savedYM = parsed.activeMonth || currentYM;
-            let participants = parsed.participants.map((p, idx) => {
-              const due = Math.max(0, parseFloat(p.valorDevido) || 0);
-              const isPaid = p.status === "PAGO";
-              return {
-                id: p.id ?? idx + 1,
-                nome: String(p.nome || "Participante").trim(),
-                valorDevido: due,
-                valorPago: isPaid ? due : 0,
-                status: isPaid ? "PAGO" : "PENDENTE"
-              };
-            });
-
-            // Se virou o mês no calendário, mantém os participantes cadastrados e zera todos para PENDENTE
-            if (savedYM !== currentYM) {
-              participants = participants.map(p => ({
-                ...p,
-                valorPago: 0,
-                status: "PENDENTE"
-              }));
-              autoResetTriggered = true;
-            }
-
-            return {
-              participants,
-              activeMonth: currentYM,
-              autoResetTriggered
-            };
-          }
+          sourcePayload = JSON.parse(raw);
         }
       } catch (e) {
         // Fallback silencioso se storage estiver indisponível
+      }
+
+      if (!sourcePayload && EMBEDDED_SNAPSHOT && Array.isArray(EMBEDDED_SNAPSHOT.participants)) {
+        sourcePayload = EMBEDDED_SNAPSHOT;
+      }
+
+      if (sourcePayload && Array.isArray(sourcePayload.participants)) {
+        const savedYM = sourcePayload.activeMonth || currentYM;
+        let participants = sourcePayload.participants.map((p, idx) => normalizeParticipant(p, idx));
+
+        // Se virou o mês no calendário, zera pagamentos ativos para PENDENTE preservando FÉRIAS e cadastros
+        if (savedYM !== currentYM) {
+          participants = participants.map(p => {
+            if (p.status === "FÉRIAS") {
+              return { ...p, valorDevido: 0, valorPago: 0, status: "FÉRIAS" };
+            }
+            return {
+              ...p,
+              valorDevido: p.baseCota,
+              valorPago: 0,
+              status: "PENDENTE"
+            };
+          });
+          autoResetTriggered = true;
+        }
+
+        return {
+          participants,
+          activeMonth: currentYM,
+          autoResetTriggered
+        };
       }
 
       return {
@@ -732,11 +937,11 @@
 
     const savedData = loadSavedState();
 
-    // Estado da aplicação (metaGeral é sempre derivada da soma dos valores individuais)
+    // Estado da aplicação (metaGeral é sempre derivada dinamicamente dos participantes ativos)
     let state = {
       participants: savedData.participants,
       activeMonth: savedData.activeMonth,
-      statusFilter: "TODOS", // 'TODOS' | 'PAGO' | 'PENDENTE'
+      statusFilter: "TODOS", // 'TODOS' | 'PAGO' | 'PENDENTE' | 'FÉRIAS'
       searchQuery: "",
       donutMode: "finance" // 'finance' | 'people'
     };
@@ -756,13 +961,12 @@
       }
     }
 
-    // Salva imediatamente caso tenha ocorrido reset automático na virada do mês
     if (savedData.autoResetTriggered) {
       saveState();
     }
 
     // =========================================================================
-    // 2. UTILITÁRIOS DE FORMATAÇÃO E FEEDBACK VISUAL
+    // 2. UTILITÁRIOS DE FORMATAÇÃO, FEEDBACK VISUAL E EXPORTAÇÃO
     // =========================================================================
     function formatBRL(value) {
       return value.toLocaleString("pt-BR", {
@@ -820,10 +1024,9 @@
       lastSnapshot = null;
       saveState();
       renderDashboard();
-      showToast("Remoção desfeita! Participante restaurado.", "↩️", false);
+      showToast("Alteração desfeita! Estado restaurado.", "↩️", false);
     }
 
-    // Cópia compatível com iframes (execCommand + fallback)
     function copyTextToClipboard(text, successMessage) {
       const textArea = document.createElement("textarea");
       textArea.value = text;
@@ -861,14 +1064,15 @@
     function copyWhatsAppReminder() {
       const pagos = state.participants.filter(p => p.status === "PAGO");
       const pendentes = state.participants.filter(p => p.status === "PENDENTE");
+      const ferias = state.participants.filter(p => p.status === "FÉRIAS");
       const totalArrecadado = state.participants.reduce((acc, p) => acc + p.valorPago, 0);
       const metaDinamica = computeDynamicMetaGeral(state.participants);
       const mesLabel = formatYearMonthPT(state.activeMonth);
 
       let msg = `☕ *VAQUINHA DO CAFÉ - ${mesLabel}* ☕\n\n`;
       msg += `📊 *Resumo Atual:*\n`;
-      msg += `✅ Arrecadado: ${formatBRL(totalArrecadado)} / Meta Geral do Mês: ${formatBRL(metaDinamica)} (${state.participants.length} participantes)\n`;
-      msg += `👥 Adesão: ${pagos.length} de ${state.participants.length} participantes\n\n`;
+      msg += `✅ Arrecadado: ${formatBRL(totalArrecadado)} / Meta Geral do Mês: ${formatBRL(metaDinamica)}\n`;
+      msg += `👥 Pagos: ${pagos.length} | Pendentes: ${pendentes.length} | Em Férias: ${ferias.length}\n\n`;
 
       if (pagos.length > 0) {
         msg += `✅ *Já Pagaram (${pagos.length}):*\n`;
@@ -881,10 +1085,14 @@
       if (pendentes.length > 0) {
         msg += `⏳ *Pendentes (${pendentes.length}):*\n`;
         pendentes.forEach(p => {
-          msg += `• ${p.nome} (${formatBRL(p.valorDevido - p.valorPago)})\n`;
+          msg += `• ${p.nome} (${formatBRL(Math.max(0, p.valorDevido - p.valorPago))})\n`;
         });
       } else {
-        msg += `🎉 *Todos os participantes cadastrados já pagaram!*\n`;
+        msg += `🎉 *Todos os participantes ativos já pagaram!*\n`;
+      }
+
+      if (ferias.length > 0) {
+        msg += `\n🏖️ *Em Férias (isentos no mês):* ${ferias.map(p => p.nome).join(", ")}\n`;
       }
 
       msg += `\n🔑 *Chave PIX:* ${PIX_KEY}\n`;
@@ -894,14 +1102,15 @@
     }
 
     function exportCSV() {
-      const headers = ["Mês", "Participante", "Valor Devido", "Valor Pago", "Falta Pagar", "Status"];
+      const headers = ["Mês", "Participante", "Cota Base", "Valor Devido", "Valor Pago", "Falta Pagar", "Status"];
       const mesLabel = formatYearMonthPT(state.activeMonth);
       const rows = state.participants.map(p => [
         `"${mesLabel}"`,
         `"${p.nome.replace(/"/g, '""')}"`,
+        p.baseCota.toFixed(2).replace(".", ","),
         p.valorDevido.toFixed(2).replace(".", ","),
         p.valorPago.toFixed(2).replace(".", ","),
-        (p.valorDevido - p.valorPago).toFixed(2).replace(".", ","),
+        Math.max(0, p.valorDevido - p.valorPago).toFixed(2).replace(".", ","),
         p.status
       ]);
       const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
@@ -917,10 +1126,33 @@
       showToast("Arquivo CSV exportado com sucesso!", "📥");
     }
 
+    function exportHtmlSnapshot() {
+      const snapshotObj = {
+        activeMonth: state.activeMonth,
+        theme: currentTheme,
+        participants: state.participants
+      };
+      const serialized = JSON.stringify(snapshotObj, null, 2).replace(/<\/script>/gi, "<\\/script>");
+      let htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      htmlSource = htmlSource.replace(
+        /const EMBEDDED_SNAPSHOT = null;/,
+        `const EMBEDDED_SNAPSHOT = ${serialized};`
+      );
+
+      const blob = new Blob([htmlSource], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Snapshot index.html exportado para publicar no GitHub!", "🌐");
+    }
+
     // =========================================================================
-    // 3. FILTROS, ADIÇÃO, REMOÇÃO, NOVO MÊS E ATUALIZAÇÃO DE ESTADO
-    // =========================================================================
-    // 3. FILTROS, ADIÇÃO, REMOÇÃO E ATUALIZAÇÃO DE ESTADO
+    // 3. FILTROS, FÉRIAS, ADIÇÃO, REMOÇÃO, NOVO MÊS E ATUALIZAÇÃO DE ESTADO
     // =========================================================================
     function getFilteredParticipants() {
       return state.participants.filter(p => {
@@ -969,6 +1201,11 @@
       const person = state.participants.find(p => p.id === id);
       if (!person) return;
 
+      if (person.status === "FÉRIAS") {
+        showToast(`${person.nome} está em FÉRIAS. Clique em "Voltar" para reativar a cota.`, "🏖️");
+        return;
+      }
+
       if (person.status === "PAGO") {
         person.status = "PENDENTE";
         person.valorPago = 0;
@@ -982,6 +1219,31 @@
       renderDashboard();
     }
 
+    function toggleVacationStatus(id) {
+      const person = state.participants.find(p => p.id === id);
+      if (!person) return;
+
+      const restoredCota = Math.max(0, parseFloat(person.baseCota ?? person.valorDevido) || COTA_PADRAO);
+
+      if (person.status === "FÉRIAS") {
+        person.baseCota = restoredCota;
+        person.valorDevido = restoredCota;
+        person.valorPago = 0;
+        person.status = "PENDENTE";
+        saveState();
+        renderDashboard();
+        showToast(`${person.nome} voltou das férias! Cota de ${formatBRL(restoredCota)} reintegrada à Meta Geral.`, "↩️");
+      } else {
+        person.baseCota = person.valorDevido > 0 ? person.valorDevido : restoredCota;
+        person.valorDevido = 0;
+        person.valorPago = 0;
+        person.status = "FÉRIAS";
+        saveState();
+        renderDashboard();
+        showToast(`${person.nome} entrou em FÉRIAS! ${formatBRL(person.baseCota)} descontados da Meta Geral.`, "🏖️");
+      }
+    }
+
     function updateParticipantDueValue(id, rawValue) {
       const person = state.participants.find(p => p.id === id);
       if (!person) return;
@@ -993,8 +1255,14 @@
         return;
       }
 
-      person.valorDevido = parsed;
-      person.valorPago = person.status === "PAGO" ? parsed : 0;
+      person.baseCota = parsed;
+      if (person.status === "FÉRIAS") {
+        person.valorDevido = 0;
+        person.valorPago = 0;
+      } else {
+        person.valorDevido = parsed;
+        person.valorPago = person.status === "PAGO" ? parsed : 0;
+      }
 
       saveState();
       renderDashboard();
@@ -1024,15 +1292,23 @@
 
     function confirmNewMonthReset() {
       lastSnapshot = JSON.parse(JSON.stringify(state.participants));
-      state.participants = state.participants.map(p => ({
-        ...p,
-        valorPago: 0,
-        status: "PENDENTE"
-      }));
+      state.participants = state.participants.map(p => {
+        if (p.status === "FÉRIAS") {
+          return { ...p, valorDevido: 0, valorPago: 0, status: "FÉRIAS" };
+        }
+        const cota = Math.max(0, parseFloat(p.baseCota ?? p.valorDevido) || COTA_PADRAO);
+        return {
+          ...p,
+          baseCota: cota,
+          valorDevido: cota,
+          valorPago: 0,
+          status: "PENDENTE"
+        };
+      });
       closeNewMonthModal();
       saveState();
       renderDashboard();
-      showToast("Novo mês iniciado! Todos os participantes estão PENDENTES.", "🗓️", true);
+      showToast("Novo mês iniciado! Participantes ativos estão PENDENTES.", "🗓️", true);
     }
 
     function dismissAutoResetBanner() {
@@ -1046,31 +1322,35 @@
       const statusSelect = document.getElementById("newParticipantStatus");
 
       const name = nameInput.value.trim();
-      const cota = parseFloat(valueInput.value) || COTA_PADRAO;
+      const cota = Math.max(0, parseFloat(valueInput.value) || 0);
 
       if (!name) return;
 
-      const isPaid = statusSelect.value === "PAGO";
+      const selectedStatus = statusSelect.value;
       const newId = state.participants.length > 0
         ? Math.max(...state.participants.map(p => p.id)) + 1
         : 1;
 
+      const isVacation = selectedStatus === "FÉRIAS";
+      const isPaid = selectedStatus === "PAGO";
+
       state.participants.push({
         id: newId,
         nome: name,
-        valorDevido: cota,
+        baseCota: cota,
+        valorDevido: isVacation ? 0 : cota,
         valorPago: isPaid ? cota : 0,
-        status: isPaid ? "PAGO" : "PENDENTE"
+        status: isVacation ? "FÉRIAS" : (isPaid ? "PAGO" : "PENDENTE")
       });
 
       nameInput.value = "";
       valueInput.value = COTA_PADRAO;
+      statusSelect.value = "PENDENTE";
       saveState();
       renderDashboard();
       showToast(`${name} adicionado à vaquinha!`, "➕");
     }
 
-    // Fluxo de Remoção / Retirada com Modal de Confirmação + Desfazer
     function openRemoveModal(id) {
       const person = state.participants.find(p => p.id === id);
       if (!person) return;
@@ -1096,7 +1376,6 @@
         return;
       }
 
-      // Guarda snapshot para permitir desfazer pelo toast
       lastSnapshot = JSON.parse(JSON.stringify(state.participants));
       const removedName = person.nome;
 
@@ -1108,14 +1387,14 @@
     }
 
     function restoreDefaultData() {
+      lastSnapshot = JSON.parse(JSON.stringify(state.participants));
       state.participants = JSON.parse(JSON.stringify(INITIAL_PARTICIPANTS));
       state.activeMonth = getCurrentSystemYearMonth();
-      lastSnapshot = null;
       document.getElementById("referenceMonthInput").value = state.activeMonth;
       saveState();
       clearSearch();
       setStatusFilter("TODOS");
-      showToast("Lista original (8 participantes pendentes · R$ 240,00) restaurada!", "↩️");
+      showToast("Lista original (8 pendentes · R$ 240,00) restaurada!", "↩️", true);
     }
 
     function setDonutMode(mode) {
@@ -1124,11 +1403,13 @@
       const btnPpl = document.getElementById("donutModePeople");
 
       if (mode === "finance") {
-        btnFin.className = "px-2 py-1 rounded-md bg-white text-stone-900 shadow-sm cursor-pointer";
-        btnPpl.className = "px-2 py-1 rounded-md text-stone-600 hover:text-stone-900 cursor-pointer";
+        btnFin.className = "px-2 py-1 rounded-md bg-amber-500 text-coffee-950 font-bold shadow-xs cursor-pointer";
+        btnPpl.className = "px-2 py-1 rounded-md cursor-pointer";
+        btnPpl.style.color = "var(--text-secondary)";
       } else {
-        btnPpl.className = "px-2 py-1 rounded-md bg-white text-stone-900 shadow-sm cursor-pointer";
-        btnFin.className = "px-2 py-1 rounded-md text-stone-600 hover:text-stone-900 cursor-pointer";
+        btnPpl.className = "px-2 py-1 rounded-md bg-amber-500 text-coffee-950 font-bold shadow-xs cursor-pointer";
+        btnFin.className = "px-2 py-1 rounded-md cursor-pointer";
+        btnFin.style.color = "var(--text-secondary)";
       }
       renderCharts(getFilteredParticipants());
     }
@@ -1139,30 +1420,41 @@
     function renderKPIs(filtered) {
       const totalAll = state.participants.length;
       const paidAll = state.participants.filter(p => p.status === "PAGO").length;
-      const pendingAll = totalAll - paidAll;
+      const pendingAll = state.participants.filter(p => p.status === "PENDENTE").length;
+      const vacationAll = state.participants.filter(p => p.status === "FÉRIAS").length;
+      const activeAll = totalAll - vacationAll;
+
+      const vacationDiscount = state.participants
+        .filter(p => p.status === "FÉRIAS")
+        .reduce((sum, p) => sum + (parseFloat(p.baseCota) || 0), 0);
 
       const metaGeralDinamica = computeDynamicMetaGeral(state.participants);
       const totalArrecadadoGeral = state.participants.reduce((sum, p) => sum + p.valorPago, 0);
       const faltaMetaGeral = Math.max(0, metaGeralDinamica - totalArrecadadoGeral);
       const pctMetaGeral = metaGeralDinamica > 0 ? (totalArrecadadoGeral / metaGeralDinamica) * 100 : 0;
 
-      const formulaText = `${totalAll} ${totalAll === 1 ? "participante" : "participantes"} · soma individual`;
+      const formulaText = `${activeAll} ${activeAll === 1 ? "ativo" : "ativos"} · soma individual`;
 
       document.getElementById("headerTotalParticipants").textContent = totalAll;
+      document.getElementById("headerActiveParticipants").textContent = activeAll;
       document.getElementById("badgeCountAll").textContent = totalAll;
       document.getElementById("badgeCountPaid").textContent = paidAll;
       document.getElementById("badgeCountPending").textContent = pendingAll;
+      document.getElementById("badgeCountVacation").textContent = vacationAll;
 
-      // Atualiza indicador lateral da Meta Geral dinâmica
       document.getElementById("sidebarMetaGeralValor").textContent = formatBRL(metaGeralDinamica);
       document.getElementById("sidebarMetaFormula").textContent = formulaText;
+      document.getElementById("sidebarVacationDiscountNote").textContent = vacationAll > 0
+        ? `Descontando ${formatBRL(vacationDiscount)} de ${vacationAll} em FÉRIAS.`
+        : "Desconta automaticamente cotas de quem está em FÉRIAS.";
 
-      const baseDevido = filtered.reduce((sum, p) => sum + p.valorDevido, 0);
+      const baseDevido = filtered.reduce((sum, p) => sum + (p.status === "FÉRIAS" ? 0 : p.valorDevido), 0);
       const arrecadado = filtered.reduce((sum, p) => sum + p.valorPago, 0);
       const faltaBase = Math.max(0, baseDevido - arrecadado);
 
       const pagosFiltered = filtered.filter(p => p.status === "PAGO").length;
       const pendentesFiltered = filtered.filter(p => p.status === "PENDENTE").length;
+      const vacationFiltered = filtered.filter(p => p.status === "FÉRIAS").length;
 
       document.getElementById("kpiArrecadado").textContent = formatBRL(arrecadado);
       document.getElementById("kpiCotasPagasText").textContent = `${pagosFiltered} ${pagosFiltered === 1 ? 'cota' : 'cotas'}`;
@@ -1181,6 +1473,7 @@
 
       document.getElementById("kpiPagosCount").textContent = pagosFiltered;
       document.getElementById("kpiPendentesCount").textContent = pendentesFiltered;
+      document.getElementById("kpiVacationCount").textContent = vacationFiltered;
       document.getElementById("kpiFilteredCount").textContent = filtered.length;
       document.getElementById("kpiTotalCount").textContent = totalAll;
     }
@@ -1192,7 +1485,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-8 text-center text-stone-500 text-sm">
+            <td colspan="7" class="py-8 text-center text-sm" style="color: var(--text-muted)">
               Nenhum participante encontrado com os filtros atuais.
             </td>
           </tr>
@@ -1202,60 +1495,94 @@
       }
 
       tbody.innerHTML = filtered.map((p, idx) => {
-        const falta = p.valorDevido - p.valorPago;
+        const isVacation = p.status === "FÉRIAS";
         const isPago = p.status === "PAGO";
+        const effectiveDue = isVacation ? 0 : p.valorDevido;
+        const falta = isVacation ? 0 : Math.max(0, effectiveDue - p.valorPago);
+        const editableQuotaValue = isVacation ? (p.baseCota ?? COTA_PADRAO) : p.valorDevido;
         const safeName = escapeHTML(p.nome);
 
+        const avatarStyle = isVacation
+          ? "bg-cyan-500/15 text-cyan-500"
+          : (isPago ? "bg-teal-500/15 text-teal-500" : "bg-rose-500/15 text-rose-500");
+
+        let statusBadge = "";
+        if (isVacation) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-500 border border-cyan-500/30" title="Isento no mês · Cota base: ${formatBRL(editableQuotaValue)}">
+              🏖️ FÉRIAS
+            </span>
+          `;
+        } else if (isPago) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-500 border border-teal-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> PAGO
+            </span>
+          `;
+        } else {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> PENDENTE
+            </span>
+          `;
+        }
+
         return `
-          <tr class="hover:bg-amber-50/40 transition-colors">
-            <td class="py-3 px-4 text-xs font-mono text-stone-400">${String(idx + 1).padStart(2, '0')}</td>
-            <td class="py-3 px-4 font-semibold text-stone-800 flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full ${isPago ? 'bg-teal-100 text-teal-800' : 'bg-stone-200 text-stone-700'} text-xs font-bold flex items-center justify-center shrink-0">
+          <tr class="transition-colors hover:bg-amber-500/5">
+            <td class="py-3 px-4 text-xs font-mono" style="color: var(--text-muted)">${String(idx + 1).padStart(2, '0')}</td>
+            <td class="py-3 px-4 font-semibold flex items-center gap-2.5" style="color: var(--text-primary)">
+              <span class="w-7 h-7 rounded-full ${avatarStyle} text-xs font-bold flex items-center justify-center shrink-0">
                 ${safeName.charAt(0).toUpperCase()}
               </span>
-              <span>${safeName}</span>
+              <span class="${isVacation ? 'opacity-75' : ''}">${safeName}</span>
             </td>
-            <td class="py-3 px-4 text-right font-medium text-stone-700">
-              <div class="inline-flex items-center justify-end gap-1 bg-stone-50 border border-stone-300 rounded-lg px-2 py-1 focus-within:ring-2 focus-within:ring-amber-500">
-                <span class="text-xs text-stone-400 font-semibold">R$</span>
+            <td class="py-3 px-4 text-right font-medium">
+              <div class="inline-flex items-center justify-end gap-1 border rounded-lg px-2 py-1 focus-within:ring-2 focus-within:ring-amber-500" style="background-color: var(--bg-input); border-color: var(--border-subtle)">
+                <span class="text-xs font-semibold" style="color: var(--text-muted)">R$</span>
                 <input
                   type="number"
                   min="0"
                   step="1"
-                  value="${p.valorDevido}"
+                  value="${editableQuotaValue}"
                   onchange="updateParticipantDueValue(${p.id}, this.value)"
-                  aria-label="Valor devido de ${safeName}"
-                  class="w-16 text-right text-sm font-semibold text-stone-800 bg-transparent focus:outline-none"
+                  aria-label="Cota mensal de ${safeName}"
+                  class="w-16 text-right text-sm font-semibold bg-transparent focus:outline-none"
+                  style="color: var(--text-primary)"
                 />
               </div>
+              ${isVacation ? `<div class="text-[10px] text-cyan-500 font-semibold mt-0.5">Isento: ${formatBRL(0)} (Base ${formatBRL(editableQuotaValue)})</div>` : ''}
             </td>
-            <td class="py-3 px-4 text-right font-bold ${isPago ? 'text-teal-600' : 'text-stone-400'}">${formatBRL(p.valorPago)}</td>
-            <td class="py-3 px-4 text-right font-bold ${falta > 0 ? 'text-rose-600' : 'text-stone-400'}">${formatBRL(falta)}</td>
+            <td class="py-3 px-4 text-right font-bold ${isPago ? 'text-teal-500' : ''}" style="${!isPago ? 'color: var(--text-muted)' : ''}">${formatBRL(p.valorPago)}</td>
+            <td class="py-3 px-4 text-right font-bold ${falta > 0 ? 'text-rose-500' : ''}" style="${falta === 0 ? 'color: var(--text-muted)' : ''}">${formatBRL(falta)}</td>
+            <td class="py-3 px-4 text-center">${statusBadge}</td>
             <td class="py-3 px-4 text-center">
-              ${isPago
-                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-100/80 text-teal-800 border border-teal-200">
-                     <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span> PAGO
-                   </span>`
-                : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100/80 text-rose-800 border border-rose-200">
-                     <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> PENDENTE
-                   </span>`
-              }
-            </td>
-            <td class="py-3 px-4 text-center">
-              <div class="inline-flex items-center justify-center gap-1.5">
+              <div class="inline-flex items-center justify-center gap-1.5 flex-wrap">
+                ${!isVacation ? `
+                  <button
+                    onclick="togglePaymentStatus(${p.id})"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs ${
+                      isPago
+                        ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 border border-amber-500/30'
+                        : 'bg-teal-600 hover:bg-teal-500 text-white'
+                    }"
+                  >
+                    ${isPago ? 'Desfazer' : 'Marcar Pago'}
+                  </button>
+                ` : ''}
                 <button
-                  onclick="togglePaymentStatus(${p.id})"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs ${
-                    isPago
-                      ? 'bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-amber-900 border border-stone-300'
-                      : 'bg-teal-600 hover:bg-teal-500 text-white'
+                  onclick="toggleVacationStatus(${p.id})"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ${
+                    isVacation
+                      ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold border-cyan-400'
+                      : 'bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-500 border-cyan-500/30'
                   }"
+                  title="${isVacation ? `Retornar ${safeName} das férias e reintegrar cota` : `Colocar ${safeName} de férias e descontar cota da Meta Geral`}"
                 >
-                  ${isPago ? 'Desfazer' : 'Marcar Pago'}
+                  ${isVacation ? '↩️ Voltar' : '🏖️ Férias'}
                 </button>
                 <button
                   onclick="openRemoveModal(${p.id})"
-                  class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 transition cursor-pointer flex items-center gap-1"
+                  class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-600 text-rose-500 hover:text-white border border-rose-500/30 hover:border-rose-600 transition cursor-pointer flex items-center gap-1"
                   title="Retirar ${safeName} da vaquinha"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1270,16 +1597,16 @@
         `;
       }).join("");
 
-      const sumDevido = filtered.reduce((s, p) => s + p.valorDevido, 0);
+      const sumDevido = filtered.reduce((s, p) => s + (p.status === "FÉRIAS" ? 0 : p.valorDevido), 0);
       const sumPago = filtered.reduce((s, p) => s + p.valorPago, 0);
-      const sumFalta = sumDevido - sumPago;
+      const sumFalta = Math.max(0, sumDevido - sumPago);
 
       tfoot.innerHTML = `
         <tr>
-          <td class="py-3 px-4" colspan="2">TOTAL (${filtered.length} ${filtered.length === 1 ? 'participante' : 'participantes'})</td>
+          <td class="py-3 px-4" colspan="2">TOTAL ATIVO (${filtered.length} ${filtered.length === 1 ? 'participante' : 'participantes'})</td>
           <td class="py-3 px-4 text-right">${formatBRL(sumDevido)}</td>
-          <td class="py-3 px-4 text-right text-teal-700">${formatBRL(sumPago)}</td>
-          <td class="py-3 px-4 text-right text-rose-600">${formatBRL(sumFalta)}</td>
+          <td class="py-3 px-4 text-right text-teal-500">${formatBRL(sumPago)}</td>
+          <td class="py-3 px-4 text-right text-rose-500">${formatBRL(sumFalta)}</td>
           <td class="py-3 px-4 text-center" colspan="2">
             ${formatPct(sumDevido > 0 ? (sumPago / sumDevido) * 100 : 0)} concluído
           </td>
@@ -1288,12 +1615,13 @@
     }
 
     function renderCharts(filtered) {
-      const totalDevido = filtered.reduce((s, p) => s + p.valorDevido, 0);
+      const totalDevido = filtered.reduce((s, p) => s + (p.status === "FÉRIAS" ? 0 : p.valorDevido), 0);
       const totalPago = filtered.reduce((s, p) => s + p.valorPago, 0);
       const totalFalta = Math.max(0, totalDevido - totalPago);
 
       const countPago = filtered.filter(p => p.status === "PAGO").length;
       const countPendente = filtered.filter(p => p.status === "PENDENTE").length;
+      const countFerias = filtered.filter(p => p.status === "FÉRIAS").length;
 
       const isFinance = state.donutMode === "finance";
       const valPaid = isFinance ? totalPago : countPago;
@@ -1301,6 +1629,10 @@
       const valTotal = valPaid + valPending;
 
       const pctPaid = valTotal > 0 ? (valPaid / valTotal) * 100 : 0;
+
+      const trackColor = currentTheme === "dark" ? "#334155" : "#e7e5e4";
+      const centerTitleColor = currentTheme === "dark" ? "#94a3b8" : "#78716c";
+      const centerValColor = currentTheme === "dark" ? "#f8fafc" : "#1c1917";
 
       // 1. Gráfico Donut SVG Puro
       const radius = 64;
@@ -1312,14 +1644,12 @@
       donutContainer.innerHTML = `
         <div class="relative w-44 h-44 flex items-center justify-center my-1">
           <svg class="w-full h-full -rotate-90" viewBox="0 0 160 160">
-            <!-- Fundo / Pendente -->
             <circle
               cx="80" cy="80" r="${radius}"
               fill="transparent"
-              stroke="${valTotal === 0 ? '#e7e5e4' : '#fd625e'}"
+              stroke="${valTotal === 0 ? trackColor : '#fd625e'}"
               stroke-width="20"
             />
-            <!-- Pago -->
             <circle
               cx="80" cy="80" r="${radius}"
               fill="transparent"
@@ -1331,70 +1661,88 @@
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-            <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">
+            <span class="text-[10px] uppercase tracking-wider font-bold" style="color: ${centerTitleColor}">
               ${isFinance ? 'Arrecadado' : 'Pagantes'}
             </span>
-            <span class="text-xl font-extrabold text-stone-800">${formatPct(pctPaid)}</span>
+            <span class="text-xl font-extrabold" style="color: ${centerValColor}">${formatPct(pctPaid)}</span>
           </div>
         </div>
-        <div class="w-full grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-stone-100 text-xs">
-          <div class="flex items-center justify-between bg-teal-50/70 px-2.5 py-1.5 rounded-lg">
-            <span class="flex items-center gap-1.5 font-semibold text-stone-700">
+        <div class="w-full grid grid-cols-2 gap-2 mt-2 pt-2 border-t text-xs" style="border-color: var(--border-subtle)">
+          <div class="flex items-center justify-between bg-teal-500/10 px-2.5 py-1.5 rounded-lg">
+            <span class="flex items-center gap-1.5 font-semibold" style="color: var(--text-secondary)">
               <span class="w-2.5 h-2.5 rounded-full bg-[#01b8aa]"></span> Pago
             </span>
-            <strong class="text-teal-700">${isFinance ? formatBRL(totalPago) : `${countPago} pess.`}</strong>
+            <strong class="text-teal-500">${isFinance ? formatBRL(totalPago) : `${countPago} pess.`}</strong>
           </div>
-          <div class="flex items-center justify-between bg-rose-50/70 px-2.5 py-1.5 rounded-lg">
-            <span class="flex items-center gap-1.5 font-semibold text-stone-700">
+          <div class="flex items-center justify-between bg-rose-500/10 px-2.5 py-1.5 rounded-lg">
+            <span class="flex items-center gap-1.5 font-semibold" style="color: var(--text-secondary)">
               <span class="w-2.5 h-2.5 rounded-full bg-[#fd625e]"></span> Falta
             </span>
-            <strong class="text-rose-600">${isFinance ? formatBRL(totalFalta) : `${countPendente} pess.`}</strong>
+            <strong class="text-rose-500">${isFinance ? formatBRL(totalFalta) : `${countPendente} pess.`}</strong>
           </div>
         </div>
+        ${countFerias > 0 ? `<div class="w-full text-center text-[11px] text-cyan-500 font-semibold mt-1.5">🏖️ ${countFerias} ${countFerias === 1 ? 'participante em férias' : 'participantes em férias'} (isentos)</div>` : ''}
       `;
 
       // 2. Gráfico de Barras Horizontais Interativo por Participante
       const barContainer = document.getElementById("barSvgContainer");
       if (filtered.length === 0) {
-        barContainer.innerHTML = `<div class="text-center text-xs text-stone-400 py-10">Sem dados para exibir no filtro atual.</div>`;
+        barContainer.innerHTML = `<div class="text-center text-xs py-10" style="color: var(--text-muted)">Sem dados para exibir no filtro atual.</div>`;
         return;
       }
 
-      const maxVal = Math.max(30, ...filtered.map(p => p.valorDevido));
+      const maxVal = Math.max(
+        30,
+        ...filtered.map(p => p.status === "FÉRIAS" ? (p.baseCota || 30) : p.valorDevido)
+      );
 
       barContainer.innerHTML = `
         <div class="flex flex-col gap-2 max-h-[265px] overflow-y-auto pr-1">
           ${filtered.map(p => {
+            const isVacation = p.status === "FÉRIAS";
             const isPago = p.status === "PAGO";
-            const widthPct = maxVal > 0 ? Math.min(100, (p.valorDevido / maxVal) * 100) : 100;
+            const refVal = isVacation ? (p.baseCota || 30) : p.valorDevido;
+            const widthPct = maxVal > 0 ? Math.min(100, (refVal / maxVal) * 100) : 100;
             const safeName = escapeHTML(p.nome);
+
+            let barColorClass = isPago
+              ? "bg-[#01b8aa] group-hover:bg-teal-600 text-white"
+              : "bg-[#fd625e] group-hover:bg-rose-600 text-white";
+            let barLabelLeft = isPago ? "PAGO" : "PENDENTE";
+            let barLabelRight = formatBRL(isPago ? p.valorPago : p.valorDevido);
+
+            if (isVacation) {
+              barColorClass = "bg-cyan-500/20 border border-dashed border-cyan-500 text-cyan-500";
+              barLabelLeft = "🏖️ FÉRIAS";
+              barLabelRight = "R$ 0,00 (Isento)";
+            }
+
             return `
               <div
-                onclick="togglePaymentStatus(${p.id})"
-                title="Clique para alternar status de ${safeName}"
-                class="group flex items-center gap-3 p-1.5 rounded-lg hover:bg-stone-100/80 transition cursor-pointer"
+                onclick="${isVacation ? `toggleVacationStatus(${p.id})` : `togglePaymentStatus(${p.id})`}"
+                title="${isVacation ? `Clique para retornar ${safeName} das férias` : `Clique para alternar status de ${safeName}`}"
+                class="group flex items-center gap-3 p-1.5 rounded-lg transition cursor-pointer hover:bg-amber-500/5"
               >
-                <div class="w-24 sm:w-28 text-xs font-semibold text-stone-700 truncate text-right shrink-0 group-hover:text-coffee-900">
+                <div class="w-24 sm:w-28 text-xs font-semibold truncate text-right shrink-0" style="color: var(--text-secondary)">
                   ${safeName}
                 </div>
-                <div class="flex-1 bg-stone-100 h-6 rounded-md overflow-hidden relative flex items-center">
+                <div class="flex-1 h-6 rounded-md overflow-hidden relative flex items-center" style="background-color: var(--bg-surface-alt)">
                   <div
                     style="width: ${widthPct}%"
-                    class="h-full rounded-md transition-all duration-300 flex items-center justify-between px-2.5 text-[11px] font-bold text-white ${
-                      isPago ? 'bg-[#01b8aa] group-hover:bg-teal-600' : 'bg-[#fd625e] group-hover:bg-rose-600'
-                    }"
+                    class="h-full rounded-md transition-all duration-300 flex items-center justify-between px-2.5 text-[11px] font-bold ${barColorClass}"
                   >
-                    <span>${isPago ? 'PAGO' : 'PENDENTE'}</span>
-                    <span>${formatBRL(isPago ? p.valorPago : p.valorDevido)}</span>
+                    <span>${barLabelLeft}</span>
+                    <span>${barLabelRight}</span>
                   </div>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
-        <div class="flex items-center justify-end gap-4 mt-2 pt-2 border-t border-stone-100 text-[11px] font-semibold text-stone-600">
+        <div class="flex items-center justify-end gap-4 mt-2 pt-2 border-t text-[11px] font-semibold flex-wrap" style="border-color: var(--border-subtle); color: var(--text-secondary)">
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#01b8aa]"></span> Valor Pago</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#fd625e]"></span> Falta Pagar</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-cyan-500"></span> Férias (Descontado)</span>
         </div>
       `;
     }
@@ -1413,6 +1761,7 @@
 
     // Inicializa ao carregar a página
     window.addEventListener("DOMContentLoaded", () => {
+      applyTheme(currentTheme);
       document.getElementById("referenceMonthInput").value = state.activeMonth;
 
       if (savedData.autoResetTriggered) {
