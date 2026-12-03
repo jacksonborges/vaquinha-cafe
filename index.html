@@ -904,46 +904,46 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-    }
-
-    @media (min-width: 640px) {
-      .footer-inner {
-        flex-direction: row;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Toast de Feedback -->
-  <div id="toast" class="toast-container toast-hidden" role="status" aria-live="polite">
-    <span id="toastIcon" style="font-size: 16px;">✔</span>
-    <span id="toastMessage">Pronto!</span>
-  </div>
-
-  <!-- Modal PIN Administrador -->
-  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+  <!-- Modal Login Administrador (Supabase Auth) -->
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="card modal-box">
-      <h3 id="pinModalTitle" style="margin: 0; font-size: 16px; font-weight: 800;">🔓 Desbloquear Modo Administrador</h3>
+      <h3 id="loginModalTitle" style="margin: 0; font-size: 16px; font-weight: 800;">🔐 Entrar como Administrador</h3>
       <p style="margin: 8px 0 12px; font-size: 13px; color: var(--text-secondary);">
-        Digite o PIN de administrador para alterar pagamentos, férias, participantes ou criar novos meses.
+        Autentique-se com sua conta do Supabase Auth para liberar pagamentos, férias, participantes e novos meses.
       </p>
-      <form id="pinForm">
-        <input
-          type="password"
-          id="pinInput"
-          inputmode="numeric"
-          placeholder="PIN..."
-          required
-          class="themed-input"
-          style="font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.2em; text-align: center; font-weight: 800;"
-        />
-        <p id="pinErrorMsg" class="hidden" style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--accent-rose);">
-          PIN incorreto. Tente novamente.
+      <form id="loginForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <label for="adminEmailInput" style="display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">
+            E-mail do Administrador
+          </label>
+          <input
+            type="email"
+            id="adminEmailInput"
+            placeholder="seu-email@exemplo.com"
+            autocomplete="email"
+            required
+            class="themed-input"
+          />
+        </div>
+        <div>
+          <label for="adminPasswordInput" style="display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">
+            Senha
+          </label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+            class="themed-input"
+          />
+        </div>
+        <p id="loginErrorMsg" class="hidden" style="margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--accent-rose);">
+          E-mail ou senha inválidos.
         </p>
         <div class="modal-actions">
-          <button type="button" id="cancelPinBtn" class="btn btn-neutral btn-sm">Cancelar</button>
-          <button type="submit" class="btn btn-gold btn-sm">Desbloquear</button>
+          <button type="button" id="cancelLoginBtn" class="btn btn-neutral btn-sm">Cancelar</button>
+          <button type="submit" id="submitLoginBtn" class="btn btn-gold btn-sm">Entrar</button>
         </div>
       </form>
     </div>
@@ -1028,10 +1028,10 @@
           </button>
         </div>
 
-        <!-- Lock / Unlock Admin -->
-        <button type="button" id="btnToggleAdmin" class="btn btn-admin-locked" title="Desbloquear ou bloquear edição administrativa">
-          <span id="adminBtnIcon">🔓</span>
-          <span id="adminBtnText">Desbloquear Edição</span>
+        <!-- Lock / Unlock Admin (Supabase Auth) -->
+        <button type="button" id="btnToggleAdmin" class="btn btn-admin-locked" title="Autenticar como Administrador ou encerrar sessão">
+          <span id="adminBtnIcon">🔐</span>
+          <span id="adminBtnText">Entrar como Admin</span>
         </button>
 
         <!-- Copiar Mensagem WhatsApp Direto -->
@@ -1126,10 +1126,13 @@
         </div>
 
         <div id="readOnlyNoticeBox" class="readonly-notice">
-          🔒 <strong>Modo Consulta:</strong> Clique em <strong>Desbloquear Edição</strong> no topo para marcar pagos/pendentes, ativar férias ou gerenciar participantes.
+          🔒 <strong>Modo Consulta Público:</strong> Qualquer pessoa visualiza os dados em tempo real. Clique em <strong>Entrar como Admin</strong> no topo para autenticar e editar.
         </div>
 
         <div id="adminControlsWrapper" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 11.5px; color: var(--accent-teal); font-weight: 700; background: var(--accent-teal-bg); padding: 8px 10px; border-radius: 8px; word-break: break-all;">
+            ✅ Sessão ativa: <span id="loggedAdminEmail">admin</span>
+          </div>
           <hr class="divider" />
 
           <!-- Chave PIX do Mês -->
@@ -1319,11 +1322,10 @@
       "use strict";
 
       // =======================================================================
-      // 1. CONFIGURAÇÃO E CREDENCIAIS
+      // 1. CONFIGURAÇÃO E CREDENCIAIS PÚBLICAS (SEM SENHAS EXPOSTAS)
       // =======================================================================
       const SUPABASE_URL = "https://djernwqzdqvcchnabvil.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_A7E1RxP2h0DJD72rXE5tSw_ZOM18hX6";
-      const ADMIN_PIN = "1234"; // Altere aqui conforme desejar
 
       const DEFAULT_PIX = "71987072207";
       const DEFAULT_QUOTA = 30;
@@ -1336,14 +1338,14 @@
       ];
 
       const DEFAULT_PARTICIPANTS_SEED = [
-        { nome: "Jackson",  valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 1 },
-        { nome: "Julio",    valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 2 },
-        { nome: "Enzo",     valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 3 },
-        { nome: "Deivinho", valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 4 },
-        { nome: "Jonathas", valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 5 },
-        { nome: "Evilásio", valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 6 },
-        { nome: "Fábio",    valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 7 },
-        { nome: "Mateus",   valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 8 }
+        { nome: "Jackson",  valor_devido: 30, valor_pago: 30, status: "PAGO",     ordem: 1 },
+        { nome: "Julio",    valor_devido: 30, valor_pago: 30, status: "PAGO",     ordem: 2 },
+        { nome: "Deivinho", valor_devido: 30, valor_pago: 30, status: "PAGO",     ordem: 3 },
+        { nome: "Jonathas", valor_devido: 30, valor_pago: 30, status: "PAGO",     ordem: 4 },
+        { nome: "Evilásio", valor_devido: 30, valor_pago: 30, status: "PAGO",     ordem: 5 },
+        { nome: "Mateus",   valor_devido: 30, valor_pago: 30, status: "PAGO",     ordem: 6 },
+        { nome: "Enzo",     valor_devido: 30, valor_pago: 0,  status: "PENDENTE", ordem: 7 },
+        { nome: "Fábio",    valor_devido: 30, valor_pago: 0,  status: "FERIAS",   ordem: 8 }
       ];
 
       // =======================================================================
@@ -1360,10 +1362,11 @@
 
       const state = {
         meses: [],
-        allParticipants: [],      // Usado para gráfico histórico mensal
+        allParticipants: [],
         activeCompetencia: "",
         participants: [],
         isAdmin: false,
+        adminEmail: "",
         statusFilter: "TODOS",
         searchQuery: "",
         usingFallback: false,
@@ -1593,25 +1596,43 @@
 
           if (!mesesData || mesesData.length === 0) {
             const initComp = getCurrentYearMonth();
-            const { error: insMesErr } = await supabaseClient
-              .from("vaquinha_meses")
-              .insert([{ competencia: initComp, chave_pix: DEFAULT_PIX, fechado: false }]);
-            if (insMesErr) throw new Error(insMesErr.message);
+            if (state.isAdmin) {
+              const { error: insMesErr } = await supabaseClient
+                .from("vaquinha_meses")
+                .insert([{ competencia: initComp, chave_pix: DEFAULT_PIX, fechado: false }]);
+              if (insMesErr) throw new Error(insMesErr.message);
 
-            const seedRows = DEFAULT_PARTICIPANTS_SEED.map(p => ({
-              competencia: initComp,
-              nome: p.nome,
-              valor_devido: p.valor_devido,
-              valor_pago: p.valor_pago,
-              status: p.status,
-              ordem: p.ordem
-            }));
-            const { error: insPartErr } = await supabaseClient
-              .from("vaquinha_participantes")
-              .insert(seedRows);
-            if (insPartErr) throw new Error(insPartErr.message);
+              const seedRows = DEFAULT_PARTICIPANTS_SEED.map(p => ({
+                competencia: initComp,
+                nome: p.nome,
+                valor_devido: p.valor_devido,
+                valor_pago: p.valor_pago,
+                status: p.status,
+                ordem: p.ordem
+              }));
+              const { error: insPartErr } = await supabaseClient
+                .from("vaquinha_participantes")
+                .insert(seedRows);
+              if (insPartErr) throw new Error(insPartErr.message);
 
-            targetComp = initComp;
+              targetComp = initComp;
+            } else {
+              // Visitante público antes do primeiro seed do Admin: exibe base em memória
+              state.meses = [{ id: "preview-" + initComp, competencia: initComp, chave_pix: DEFAULT_PIX, fechado: false }];
+              state.allParticipants = DEFAULT_PARTICIPANTS_SEED.map((p, idx) => ({
+                id: `preview-${idx + 1}`,
+                competencia: initComp,
+                ...p
+              }));
+              state.activeCompetencia = initComp;
+              state.participants = [...state.allParticipants];
+              state.usingFallback = false;
+              updateStatusUI();
+              renderMonthDropdown();
+              renderAll();
+              setupRealtimeSubscription();
+              return;
+            }
           }
 
           await refreshFromSupabase(targetComp);
@@ -1680,12 +1701,12 @@
       }
 
       // =======================================================================
-      // 7. AÇÕES ADMINISTRATIVAS (PROTEGIDAS POR ADMIN_PIN)
+      // 7. AÇÕES ADMINISTRATIVAS (PROTEGIDAS POR SUPABASE AUTH + RLS)
       // =======================================================================
       function requireAdmin() {
         if (!state.isAdmin) {
-          showToast("Desbloqueie o Modo Administrador com o PIN para editar.", "🔒");
-          openPinModal();
+          showToast("Faça login como Administrador para alterar os dados.", "🔐");
+          openLoginModal();
           return false;
         }
         return true;
@@ -2017,24 +2038,29 @@
         const label = document.getElementById("adminBtnText");
         const readOnlyBox = document.getElementById("readOnlyNoticeBox");
         const adminWrapper = document.getElementById("adminControlsWrapper");
+        const loggedEmailEl = document.getElementById("loggedAdminEmail");
+        const newMonthBtn = document.getElementById("btnOpenNewMonth");
         const hint = document.getElementById("tableHintText");
 
         if (state.isAdmin) {
           btn.classList.remove("btn-admin-locked");
           btn.classList.add("btn-admin-unlocked");
-          icon.textContent = "🔒";
-          label.textContent = "Bloquear Edição";
+          icon.textContent = "🔓";
+          label.textContent = "Sair (Admin)";
           readOnlyBox.classList.add("hidden");
           adminWrapper.classList.remove("hidden");
+          newMonthBtn.classList.remove("hidden");
+          if (loggedEmailEl) loggedEmailEl.textContent = state.adminEmail || "Administrador";
           hint.textContent = "Modo Administrador ativo: altere pagamentos, ative/desative férias ou gerencie participantes.";
         } else {
           btn.classList.remove("btn-admin-unlocked");
           btn.classList.add("btn-admin-locked");
-          icon.textContent = "🔓";
-          label.textContent = "Desbloquear Edição";
+          icon.textContent = "🔐";
+          label.textContent = "Entrar como Admin";
           readOnlyBox.classList.remove("hidden");
           adminWrapper.classList.add("hidden");
-          hint.textContent = "Modo consulta ativo. Desbloqueie a edição no topo para gerenciar pagamentos e férias.";
+          newMonthBtn.classList.add("hidden");
+          hint.textContent = "Modo consulta ativo. Faça login como Admin no topo para gerenciar pagamentos e férias.";
         }
       }
 
@@ -2289,13 +2315,36 @@
       }
 
       // =======================================================================
-      // 9. MODAIS & EVENTOS
+      // 9. MODAIS & EVENTOS (SUPABASE AUTH)
       // =======================================================================
-      function openPinModal() {
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinErrorMsg").classList.add("hidden");
-        document.getElementById("pinModal").classList.remove("hidden");
-        setTimeout(() => document.getElementById("pinInput").focus(), 50);
+      function openLoginModal() {
+        document.getElementById("adminPasswordInput").value = "";
+        document.getElementById("loginErrorMsg").classList.add("hidden");
+        document.getElementById("loginModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("adminEmailInput").focus(), 50);
+      }
+
+      async function syncAuthSession() {
+        if (!supabaseClient) return;
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          const user = data && data.session ? data.session.user : null;
+          state.isAdmin = Boolean(user);
+          state.adminEmail = user ? (user.email || "") : "";
+
+          supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+            const authUser = session ? session.user : null;
+            const wasAdmin = state.isAdmin;
+            state.isAdmin = Boolean(authUser);
+            state.adminEmail = authUser ? (authUser.email || "") : "";
+            renderAll();
+            if (!wasAdmin && state.isAdmin && !state.usingFallback) {
+              await bootstrapData(state.activeCompetencia);
+            }
+          });
+        } catch (err) {
+          console.warn("Erro ao verificar sessão Supabase Auth:", err);
+        }
       }
 
       function bindEvents() {
@@ -2318,13 +2367,59 @@
           copyToClipboard(message, "Mensagem do WhatsApp copiada!");
         });
 
-        document.getElementById("btnToggleAdmin").addEventListener("click", () => {
+        document.getElementById("btnToggleAdmin").addEventListener("click", async () => {
           if (state.isAdmin) {
+            if (supabaseClient) {
+              await supabaseClient.auth.signOut();
+            }
             state.isAdmin = false;
+            state.adminEmail = "";
             renderAll();
-            showToast("Modo consulta ativado.", "🔒");
+            showToast("Sessão de Administrador encerrada.", "🔒");
           } else {
-            openPinModal();
+            openLoginModal();
+          }
+        });
+
+        document.getElementById("cancelLoginBtn").addEventListener("click", () => {
+          document.getElementById("loginModal").classList.add("hidden");
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("adminEmailInput").value.trim();
+          const password = document.getElementById("adminPasswordInput").value;
+          const errorEl = document.getElementById("loginErrorMsg");
+          const submitBtn = document.getElementById("submitLoginBtn");
+
+          errorEl.classList.add("hidden");
+          if (!supabaseClient) {
+            errorEl.textContent = "Cliente Supabase indisponível.";
+            errorEl.classList.remove("hidden");
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Entrando...";
+
+          try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error || !data || !data.user) {
+              errorEl.textContent = "E-mail ou senha incorretos.";
+              errorEl.classList.remove("hidden");
+            } else {
+              state.isAdmin = true;
+              state.adminEmail = data.user.email || email;
+              document.getElementById("loginModal").classList.add("hidden");
+              showToast(`Bem-vindo, ${state.adminEmail}!`, "🔓");
+              await bootstrapData(state.activeCompetencia);
+            }
+          } catch (err) {
+            errorEl.textContent = "Falha ao autenticar. Verifique sua conexão.";
+            errorEl.classList.remove("hidden");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Entrar";
           }
         });
 
@@ -2452,6 +2547,7 @@
       // =======================================================================
       document.addEventListener("DOMContentLoaded", async () => {
         bindEvents();
+        await syncAuthSession();
         await bootstrapData();
       });
     })();
