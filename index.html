@@ -1,1316 +1,552 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>☕ Vaquinha do Café - Controle Mensal | Supabase Cloud</title>
+  <title>☕ Vaquinha do Café - Controle Mensal</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- SDK Oficial do Supabase -->
+
+  <!-- SDK Oficial Supabase v2 & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Chart.js via CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
-    /* =========================================================================
-       1. DESIGN TOKENS & VARIÁVEIS DE TEMA (MODO ESCURO PADRÃO & MODO CLARO)
-       ========================================================================= */
-    :root {
-      --bg-page: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-surface-alt: #131c31;
-      --bg-input: #0f172a;
-      --bg-header: #1c120c;
-      --bg-header-card: #2c1d14;
-      --border-subtle: #334155;
-      --border-strong: #475569;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent-gold: #f59e0b;
-      --accent-gold-hover: #fbbf24;
-      --accent-teal: #14b8a6;
-      --accent-teal-bg: rgba(20, 184, 166, 0.16);
-      --accent-rose: #f43f5e;
-      --accent-rose-bg: rgba(244, 63, 94, 0.16);
-      --accent-sky: #06b6d4;
-      --accent-sky-bg: rgba(6, 182, 212, 0.16);
-      --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.25);
-      --slicer-active-bg: #f59e0b;
-      --slicer-active-text: #1c120c;
-      --radius-md: 8px;
-      --radius-lg: 12px;
-      --radius-full: 9999px;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }
-
-    html.light-theme {
-      --bg-page: #f3f2f1;
-      --bg-surface: #ffffff;
-      --bg-surface-alt: #f8fafc;
-      --bg-input: #fafaf9;
-      --bg-header: #2c1d14;
-      --bg-header-card: #3e291d;
-      --border-subtle: #e1dfdd;
-      --border-strong: #c8c6c4;
-      --text-primary: #1c1917;
-      --text-secondary: #44403c;
-      --text-muted: #78716c;
-      --accent-gold: #d97706;
-      --accent-gold-hover: #b45309;
-      --accent-teal: #0d9488;
-      --accent-teal-bg: rgba(13, 148, 136, 0.12);
-      --accent-rose: #e11d48;
-      --accent-rose-bg: rgba(225, 29, 72, 0.12);
-      --accent-sky: #0891b2;
-      --accent-sky-bg: rgba(8, 145, 178, 0.12);
-      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-      --slicer-active-bg: #2c1d14;
-      --slicer-active-text: #ffffff;
-    }
-
-    /* =========================================================================
-       2. RESET & BASE LAYOUT
-       ========================================================================= */
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      font-family: var(--font-sans);
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding-left: 16px;
-      padding-right: 16px;
-    }
-
-    @media (min-width: 640px) {
-      .container {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-    }
-
-    /* =========================================================================
-       3. CABEÇALHO & BARRA DE DIAGNÓSTICO/FALLBACK
-       ========================================================================= */
-    .app-header {
-      background-color: var(--bg-header);
-      border-bottom: 1px solid var(--border-subtle);
-      color: #ffffff;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    }
-
-    .header-inner {
-      padding-top: 14px;
-      padding-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    @media (min-width: 1140px) {
-      .header-inner {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #1c120c;
-      font-size: 22px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-
-    @media (min-width: 640px) {
-      .brand-title {
-        font-size: 20px;
-      }
-    }
-
-    .brand-month {
-      color: #fcd34d;
-    }
-
-    .conn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: var(--radius-full);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-    }
-
-    .conn-pill.online {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
-    }
-
-    .conn-pill.fallback {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(251, 191, 36, 0.5);
-      color: #fcd34d;
-    }
-
-    .conn-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: currentColor;
-    }
-
-    .brand-subtitle {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: #d6d3d1;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pix-box {
-      display: flex;
-      align-items: center;
-      background-color: var(--bg-header-card);
-      border: 1px solid #593b2a;
-      border-radius: var(--radius-lg);
-      padding: 4px 4px 4px 12px;
-      gap: 10px;
-    }
-
-    .pix-label {
-      display: block;
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #a8a29e;
-    }
-
-    .pix-value {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
-      color: #fbbf24;
-      letter-spacing: 0.03em;
-    }
-
-    .diagnostic-banner {
-      background-color: rgba(245, 158, 11, 0.14);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--text-primary);
-      padding: 10px 0;
-      font-size: 12.5px;
-    }
-
-    .diagnostic-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* =========================================================================
-       4. BOTÕES PADRONIZADOS
-       ========================================================================= */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 9px 12px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: var(--radius-md);
-    }
-
-    .btn-gold {
-      background-color: #f59e0b;
-      color: #1c120c;
-    }
-    .btn-gold:hover:not(:disabled) {
-      background-color: #fbbf24;
-    }
-
-    .btn-theme {
-      background-color: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(251, 191, 36, 0.4);
-    }
-    .btn-theme:hover:not(:disabled) {
-      background-color: rgba(245, 158, 11, 0.28);
-    }
-
-    .btn-admin-locked {
-      background-color: #3e291d;
-      color: #fcd34d;
-      border-color: #785038;
-    }
-    .btn-admin-locked:hover {
-      background-color: #593b2a;
-    }
-
-    .btn-admin-unlocked {
-      background-color: #059669;
-      color: #ffffff;
-      border-color: #10b981;
-    }
-    .btn-admin-unlocked:hover {
-      background-color: #10b981;
-    }
-
-    .btn-emerald {
-      background-color: #059669;
-      color: #ffffff;
-    }
-    .btn-emerald:hover:not(:disabled) {
-      background-color: #10b981;
-    }
-
-    .btn-teal {
-      background-color: #0d9488;
-      color: #ffffff;
-    }
-    .btn-teal:hover:not(:disabled) {
-      background-color: #14b8a6;
-    }
-
-    .btn-amber-outline {
-      background-color: rgba(245, 158, 11, 0.14);
-      color: var(--accent-gold);
-      border-color: rgba(245, 158, 11, 0.38);
-    }
-    .btn-amber-outline:hover:not(:disabled) {
-      background-color: rgba(245, 158, 11, 0.25);
-    }
-
-    .btn-cyan-outline {
-      background-color: var(--accent-sky-bg);
-      color: var(--accent-sky);
-      border-color: rgba(6, 182, 212, 0.38);
-    }
-    .btn-cyan-outline:hover:not(:disabled) {
-      background-color: rgba(6, 182, 212, 0.26);
-    }
-
-    .btn-cyan-solid {
-      background-color: #06b6d4;
-      color: #082f49;
-      border-color: #22d3ee;
-    }
-    .btn-cyan-solid:hover:not(:disabled) {
-      background-color: #22d3ee;
-    }
-
-    .btn-rose-outline {
-      background-color: var(--accent-rose-bg);
-      color: var(--accent-rose);
-      border-color: rgba(244, 63, 94, 0.38);
-    }
-    .btn-rose-outline:hover:not(:disabled) {
-      background-color: #e11d48;
-      color: #ffffff;
-      border-color: #e11d48;
-    }
-
-    .btn-rose-solid {
-      background-color: #e11d48;
-      color: #ffffff;
-    }
-    .btn-rose-solid:hover:not(:disabled) {
-      background-color: #f43f5e;
-    }
-
-    .btn-neutral {
-      background-color: var(--bg-surface-alt);
-      color: var(--text-secondary);
-      border-color: var(--border-subtle);
-    }
-    .btn-neutral:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    /* =========================================================================
-       5. LAYOUT PRINCIPAL & CARTÕES
-       ========================================================================= */
-    .main-grid {
-      flex: 1;
-      padding-top: 20px;
-      padding-bottom: 24px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    @media (min-width: 1024px) {
-      .main-grid {
-        grid-template-columns: 310px minmax(0, 1fr);
-        align-items: start;
-      }
-    }
-
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .canvas-area {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      min-width: 0;
-    }
-
-    .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card-pad {
-      padding: 16px;
-    }
-
-    .section-heading {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* =========================================================================
-       6. SLICERS, HISTÓRICO & FORMULÁRIOS
-       ========================================================================= */
-    .slicer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-gold);
-      cursor: pointer;
-    }
-    .link-btn:hover {
-      text-decoration: underline;
-    }
-
-    .slicer-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    @media (min-width: 1024px) {
-      .slicer-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .slicer-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-surface-alt);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .slicer-btn.active {
-      background-color: var(--slicer-active-bg);
-      color: var(--slicer-active-text);
-      border-color: var(--slicer-active-bg);
-      font-weight: 800;
-    }
-
-    .slicer-badge {
-      padding: 2px 8px;
-      border-radius: var(--radius-full);
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-    .dot-teal { background-color: var(--accent-teal); }
-    .dot-rose { background-color: var(--accent-rose); }
-    .dot-cyan { background-color: var(--accent-sky); }
-
-    .themed-input {
-      width: 100%;
-      background-color: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 8px 11px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .themed-input:focus {
-      border-color: var(--accent-gold);
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
-    }
-
-    .meta-auto-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      background-color: rgba(245, 158, 11, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .readonly-notice {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px dashed var(--border-strong);
-      background-color: var(--bg-surface-alt);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border-subtle);
-      margin: 2px 0;
-    }
-
-    /* =========================================================================
-       7. KPI CARDS & GRÁFICOS CHART.JS
-       ========================================================================= */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 640px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (min-width: 1280px) {
-      .kpi-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .kpi-card {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border-left-width: 4px;
-    }
-
-    .kpi-border-teal  { border-left-color: var(--accent-teal); }
-    .kpi-border-amber { border-left-color: var(--accent-gold); }
-    .kpi-border-rose  { border-left-color: var(--accent-rose); }
-    .kpi-border-cyan  { border-left-color: var(--accent-sky); }
-
-    .kpi-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .kpi-main-value {
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 8px 0;
-    }
-
-    .kpi-footer {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: var(--radius-full);
-      background-color: var(--border-subtle);
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: var(--radius-full);
-      background: linear-gradient(90deg, #f59e0b, #14b8a6);
-      transition: width 0.35s ease;
-    }
-
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 1024px) {
-      .charts-grid {
-        grid-template-columns: 5fr 7fr;
-      }
-    }
-
-    .chart-card {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .chart-header {
-      margin-bottom: 10px;
-    }
-
-    .chart-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .chart-subtitle {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .chart-canvas-wrap {
-      position: relative;
-      height: 245px;
-      width: 100%;
-    }
-
-    /* =========================================================================
-       8. TABELA DE PARTICIPANTES
-       ========================================================================= */
-    .table-card {
-      overflow: hidden;
-    }
-
-    .table-header {
-      padding: 16px;
-      background-color: var(--bg-surface-alt);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    @media (min-width: 768px) {
-      .table-header {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    thead tr {
-      background-color: var(--bg-surface-alt);
-      border-bottom: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    th, td {
-      padding: 12px 14px;
-      vertical-align: middle;
-    }
-
-    tbody tr {
-      border-bottom: 1px solid var(--border-subtle);
-      font-size: 13.5px;
-    }
-
-    tbody tr:hover {
-      background-color: rgba(245, 158, 11, 0.05);
-    }
-
-    tfoot tr {
-      background-color: var(--bg-surface-alt);
-      border-top: 2px solid var(--border-strong);
-      font-size: 12.5px;
-      font-weight: 800;
-    }
-
-    .text-right { text-align: right; }
-    .text-center { text-align: center; }
-
-    .avatar-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      font-size: 11px;
-      font-weight: 800;
-      border: 1px solid transparent;
-    }
-
-    .pill-paid {
-      background-color: var(--accent-teal-bg);
-      color: var(--accent-teal);
-      border-color: rgba(20, 184, 166, 0.35);
-    }
-
-    .pill-pending {
-      background-color: var(--accent-rose-bg);
-      color: var(--accent-rose);
-      border-color: rgba(244, 63, 94, 0.35);
-    }
-
-    .pill-vacation {
-      background-color: var(--accent-sky-bg);
-      color: var(--accent-sky);
-      border-color: rgba(6, 182, 212, 0.35);
-    }
-
-    .actions-cell {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* =========================================================================
-       9. MODAIS, TOAST & RODAPÉ
-       ========================================================================= */
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 60;
-      background-color: #1c120c;
-      color: #ffffff;
-      border: 1px solid #785038;
-      border-radius: var(--radius-lg);
-      padding: 12px 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      max-width: 92vw;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .toast-hidden {
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background-color: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(2px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-box {
-      max-width: 430px;
-      width: 100%;
-      padding: 20px;
-    }
-
-    .modal-actions {
-      margin-top: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .app-footer {
-      border-top: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 12px;
-      padding: 16px 0;
-      margin-top: auto;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    @media (min-width: 640px) {
-      .footer-inner {
-        flex-direction: row;
-      }
+    /* Garantia imediata de fundo e contraste mesmo antes do Tailwind processar */
+    html.dark body {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    html:not(.dark) body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col font-sans antialiased transition-colors duration-200 bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
 
-  <!-- Toast de Feedback -->
-  <div id="toast" class="toast-container toast-hidden" role="status" aria-live="polite">
-    <span id="toastIcon" style="font-size: 16px;">✔</span>
-    <span id="toastMessage">Pronto!</span>
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 rounded-xl border border-amber-500/40 bg-stone-950 px-4 py-3 text-sm font-semibold text-white shadow-2xl transition-all">
+    <span id="toastIcon" class="text-base">✅</span>
+    <span id="toastMessage">Ação realizada!</span>
   </div>
 
-  <!-- Modal PIN Administrador -->
-  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
-    <div class="card modal-box">
-      <h3 id="pinModalTitle" style="margin: 0; font-size: 16px; font-weight: 800;">🔓 Desbloquear Modo Administrador</h3>
-      <p style="margin: 8px 0 12px; font-size: 13px; color: var(--text-secondary);">
-        Digite o PIN de administrador para alterar pagamentos, férias, participantes ou criar novos meses.
+  <!-- Modal: Login Administrador (Supabase Auth) -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <div class="flex items-center justify-between">
+        <h2 id="loginModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">🔐 Acesso Administrador</h2>
+        <button type="button" id="closeLoginModalBtn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white">✕</button>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+        Entre com seu e-mail e senha cadastrados no <strong>Supabase Auth</strong> para gerenciar pagamentos, férias e meses.
       </p>
-      <form id="pinForm">
-        <input
-          type="password"
-          id="pinInput"
-          inputmode="numeric"
-          placeholder="PIN..."
-          required
-          class="themed-input"
-          style="font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.2em; text-align: center; font-weight: 800;"
-        />
-        <p id="pinErrorMsg" class="hidden" style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--accent-rose);">
-          PIN incorreto. Tente novamente.
-        </p>
-        <div class="modal-actions">
-          <button type="button" id="cancelPinBtn" class="btn btn-neutral btn-sm">Cancelar</button>
-          <button type="submit" class="btn btn-gold btn-sm">Desbloquear</button>
+      <form id="loginForm" class="mt-4 space-y-4">
+        <div>
+          <label for="adminEmailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">E-mail</label>
+          <input
+            type="email"
+            id="adminEmailInput"
+            required
+            autocomplete="email"
+            placeholder="seu-email@exemplo.com"
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Senha</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <div id="loginErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+          E-mail ou senha inválidos.
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelLoginBtn" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+            Cancelar
+          </button>
+          <button type="submit" id="submitLoginBtn" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-extrabold text-stone-950 hover:bg-amber-400 disabled:opacity-50">
+            Entrar
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Criar Novo Mês -->
-  <div id="newMonthModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="newMonthModalTitle">
-    <div class="card modal-box">
-      <h3 id="newMonthModalTitle" style="margin: 0; font-size: 16px; font-weight: 800;">🗓️ Novo Mês no Histórico</h3>
-      <p style="margin: 8px 0 12px; font-size: 13px; color: var(--text-secondary);">
-        A competência atual (<strong id="modalCurrentCompLabel" style="color: var(--text-primary);">...</strong>) continuará salva no histórico.
+  <!-- Modal: Criar Novo Mês -->
+  <div id="newMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="newMonthModalTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <h2 id="newMonthModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">🗓️ Criar Nova Competência</h2>
+      <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+        O histórico de <strong id="currentMonthModalLabel" class="text-amber-600 dark:text-amber-400">...</strong> continuará salvo. Os participantes serão clonados para o novo mês.
       </p>
-      <div style="display: flex; flex-direction: column; gap: 10px;">
+      <form id="newMonthForm" class="mt-4 space-y-4">
         <div>
-          <label for="newCompetenciaInput" style="display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">
-            Competência (AAAA-MM)
-          </label>
-          <input type="month" id="newCompetenciaInput" class="themed-input" style="font-weight: 700;" />
+          <label for="newMonthInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Competência (Mês / Ano)</label>
+          <input
+            type="month"
+            id="newMonthInput"
+            required
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
         </div>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer;">
-          <input type="checkbox" id="keepVacationCheckbox" checked />
-          <span>Manter quem já está em <strong>FÉRIAS</strong> (demais voltam como <strong>PENDENTE</strong>)</span>
-        </label>
-      </div>
-      <div class="modal-actions">
-        <button type="button" id="cancelNewMonthBtn" class="btn btn-neutral btn-sm">Cancelar</button>
-        <button type="button" id="confirmNewMonthBtn" class="btn btn-gold btn-sm">Criar Mês</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Confirmar Remoção -->
-  <div id="removeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="removeModalTitle">
-    <div class="card modal-box">
-      <h3 id="removeModalTitle" style="margin: 0; font-size: 16px; font-weight: 800;">🗑️ Retirar Participante</h3>
-      <p style="margin: 8px 0 0; font-size: 13.5px; color: var(--text-secondary);">
-        Deseja retirar <strong id="removeModalName" style="color: var(--text-primary);">Participante</strong> deste mês? A Meta Geral dinâmica será recalculada.
-      </p>
-      <div class="modal-actions">
-        <button type="button" id="cancelRemoveBtn" class="btn btn-neutral btn-sm">Cancelar</button>
-        <button type="button" id="confirmRemoveBtn" class="btn btn-rose-solid btn-sm">Sim, Retirar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cabeçalho -->
-  <header class="app-header">
-    <div class="container header-inner">
-      <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">☕</div>
         <div>
-          <div class="brand-title-row">
-            <h1 class="brand-title">
-              Vaquinha do Café — <span id="headerMonthTitle" class="brand-month">CARREGANDO...</span>
+          <label for="newMonthQuotaInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cota Padrão do Mês (R$)</label>
+          <input
+            type="number"
+            id="newMonthQuotaInput"
+            min="1"
+            step="0.5"
+            value="25"
+            required
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <label class="flex cursor-pointer items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
+          <input type="checkbox" id="keepVacationCheck" checked class="h-4 w-4 rounded border-slate-400 text-amber-500 focus:ring-amber-500" />
+          <span>Manter quem está em <strong>FÉRIAS</strong> (demais iniciam como <strong>PENDENTE</strong>)</span>
+        </label>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelNewMonthBtn" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+            Cancelar
+          </button>
+          <button type="submit" id="confirmNewMonthBtn" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-extrabold text-stone-950 hover:bg-amber-400">
+            Criar Mês
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Participante -->
+  <div id="addParticipantModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="addPartModalTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <h2 id="addPartModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">➕ Adicionar Participante</h2>
+      <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+        Incluir novo integrante na competência <strong id="addPartMonthLabel" class="text-amber-600 dark:text-amber-400">...</strong>.
+      </p>
+      <form id="addParticipantForm" class="mt-4 space-y-4">
+        <div>
+          <label for="partNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nome do Participante</label>
+          <input
+            type="text"
+            id="partNameInput"
+            required
+            placeholder="Ex: Carlos"
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="partQuotaInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cota (R$)</label>
+            <input
+              type="number"
+              id="partQuotaInput"
+              min="0"
+              step="0.5"
+              value="25"
+              required
+              class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label for="partStatusSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status Inicial</label>
+            <select
+              id="partStatusSelect"
+              class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+            >
+              <option value="PENDENTE">PENDENTE</option>
+              <option value="PAGO">PAGO</option>
+              <option value="FERIAS">FÉRIAS</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddPartBtn" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+            Cancelar
+          </button>
+          <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-extrabold text-stone-950 hover:bg-amber-400">
+            Salvar Participante
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Chave PIX / Cota Geral -->
+  <div id="editConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="editConfigTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <h2 id="editConfigTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">⚙️ Configurar PIX e Cota do Mês</h2>
+      <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+        Altere a chave PIX desta competência ou reajuste a cota mensal dos participantes.
+      </p>
+      <form id="editConfigForm" class="mt-4 space-y-4">
+        <div>
+          <label for="configPixInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Chave PIX</label>
+          <input
+            type="text"
+            id="configPixInput"
+            required
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <div>
+          <label for="configBatchQuotaInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Atualizar Cota de Todos no Mês (Opcional - R$)</label>
+          <input
+            type="number"
+            id="configBatchQuotaInput"
+            min="0"
+            step="0.5"
+            placeholder="Deixe em branco para manter cotas atuais"
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelConfigBtn" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+            Cancelar
+          </button>
+          <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-extrabold text-stone-950 hover:bg-amber-400">
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Remoção de Participante -->
+  <div id="removeConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="removeConfirmTitle">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <h2 id="removeConfirmTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">🗑️ Remover Participante</h2>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        Tem certeza que deseja remover <strong id="removeTargetName" class="text-slate-900 dark:text-white">Participante</strong> desta competência? A meta mensal será recalculada automaticamente.
+      </p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" id="cancelRemoveBtn" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+          Cancelar
+        </button>
+        <button type="button" id="confirmRemoveBtn" class="rounded-xl bg-rose-600 px-5 py-2 text-xs font-extrabold text-white hover:bg-rose-500">
+          Sim, Remover
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Executivo -->
+  <header class="sticky top-0 z-30 border-b border-stone-800 bg-stone-950 text-white shadow-lg">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Marca & Status -->
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-2xl shadow-inner">
+          ☕
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+              ☕ Vaquinha do Café
             </h1>
-            <span id="supabaseStatusPill" class="conn-pill">
-              <span class="conn-dot"></span>
-              <span id="supabaseStatusText">Conectando...</span>
+            <span id="connectionBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-600 bg-slate-800/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-200">
+              <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+              <span id="connectionBadgeText">Conectando...</span>
             </span>
           </div>
-          <p class="brand-subtitle">
-            Ativos: <strong id="headerActiveParticipants" style="color: #fff;">0</strong> de <span id="headerTotalParticipants">0</span> cadastrados • Histórico mensal
+          <p class="mt-0.5 text-xs text-stone-300">
+            Controle Mensal de Rateio • Competência: <strong id="headerSubtitleMonth" class="text-amber-300">Dezembro / 2026</strong>
           </p>
         </div>
       </div>
 
-      <div class="header-actions">
-        <!-- Alternar Tema Escuro / Claro -->
-        <button type="button" id="btnToggleTheme" class="btn btn-theme" title="Alternar Modo Escuro / Modo Claro">
-          <span id="themeToggleIcon">☀️</span>
-          <span id="themeToggleText">Modo Claro</span>
-        </button>
-
-        <!-- PIX -->
-        <div class="pix-box">
-          <div>
-            <span class="pix-label">Chave PIX</span>
-            <span id="pixKeyDisplay" class="pix-value">71987072207</span>
-          </div>
-          <button type="button" id="btnCopyPix" class="btn btn-gold btn-sm" title="Copiar Chave PIX">
-            📋 <span id="btnCopyPixText">Copiar PIX</span>
-          </button>
+      <!-- Controles Globais: Histórico Mensal, Tema, Admin -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Seletor de Histórico Mensal -->
+        <div class="flex items-center gap-1.5 rounded-xl border border-stone-700 bg-stone-900 px-2.5 py-1.5">
+          <span class="text-xs font-bold text-stone-400" title="Histórico Mensal">📅</span>
+          <select
+            id="monthHistorySelect"
+            aria-label="Selecionar competência mensal"
+            class="bg-transparent text-xs font-extrabold text-amber-300 outline-none cursor-pointer"
+          >
+            <option value="2026-12" class="bg-stone-900 text-white">DEZEMBRO / 2026</option>
+          </select>
         </div>
 
-        <!-- Lock / Unlock Admin -->
-        <button type="button" id="btnToggleAdmin" class="btn btn-admin-locked" title="Desbloquear ou bloquear edição administrativa">
-          <span id="adminBtnIcon">🔓</span>
-          <span id="adminBtnText">Desbloquear Edição</span>
+        <!-- Botão + Novo Mês (Apenas Admin) -->
+        <button
+          type="button"
+          id="btnOpenNewMonth"
+          class="hidden items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2 text-xs font-extrabold text-stone-950 shadow hover:bg-amber-400 active:scale-95 transition"
+        >
+          <span>+ Novo Mês</span>
         </button>
 
-        <!-- Copiar Mensagem WhatsApp Direto -->
-        <button type="button" id="btnCopyWhatsApp" class="btn btn-emerald" title="Copiar mensagem formatada para o WhatsApp">
-          📱 <span>Copiar Mensagem WhatsApp</span>
+        <!-- Botão Alternância Tema Claro / Escuro -->
+        <button
+          type="button"
+          id="btnToggleTheme"
+          title="Alternar Tema Claro / Escuro"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-stone-700 bg-stone-900 px-3 py-2 text-xs font-bold text-stone-200 hover:border-amber-500/50 hover:text-amber-300 active:scale-95 transition"
+        >
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Tema Claro</span>
         </button>
+
+        <!-- Área Admin (Deslogado vs Logado) -->
+        <button
+          type="button"
+          id="btnAdminLogin"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-extrabold text-amber-300 hover:bg-amber-500/25 active:scale-95 transition"
+        >
+          <span>🔐 Entrar como Admin</span>
+        </button>
+
+        <div id="adminSessionBar" class="hidden items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5">
+          <span id="adminUserEmailText" class="max-w-[150px] truncate text-xs font-bold text-emerald-300">admin@email.com</span>
+          <button
+            type="button"
+            id="btnAdminLogout"
+            class="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-rose-500 active:scale-95 transition"
+          >
+            🚪 Sair
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Banner de Diagnóstico / Fallback (exibido apenas se o Supabase falhar ou não tiver tabelas) -->
-  <div id="diagnosticBanner" class="diagnostic-banner hidden" role="alert">
-    <div class="container diagnostic-inner">
-      <span id="diagnosticMessage">Modo local de contingência ativo.</span>
-      <button type="button" id="btnRetrySupabase" class="btn btn-gold btn-sm">↻ Reconectar Supabase</button>
+  <!-- Banner de Aviso Não-Bloqueante (Erros de rede / Aguardando inicialização) -->
+  <div id="statusAlertBanner" class="hidden border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+      <span id="statusAlertText" class="font-medium">Aguardando inicialização do mês pelo administrador.</span>
+      <button type="button" id="btnRetryConnection" class="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-extrabold text-stone-950 hover:bg-amber-400">
+        ↻ Atualizar
+      </button>
     </div>
   </div>
 
   <!-- Conteúdo Principal -->
-  <div class="container main-grid">
+  <main class="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
 
-    <!-- Sidebar: Histórico Mensal, Filtro de Status & Controles Admin -->
-    <aside class="sidebar">
-
-      <!-- Histórico Mensal -->
-      <div class="card card-pad" style="display: flex; flex-direction: column; gap: 10px;">
-        <div class="slicer-header" style="margin-bottom: 2px;">
-          <h2 class="section-heading">📅 Histórico Mensal</h2>
-          <button type="button" id="btnOpenNewMonth" class="btn btn-gold btn-sm" title="Criar nova competência mensal">
-            + Novo Mês
-          </button>
+    <!-- Linha 1: 4 Cards de KPI -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores Financeiros">
+      <!-- KPI 1: Total Arrecadado -->
+      <div class="rounded-2xl border border-slate-200 border-l-4 border-l-emerald-500 bg-white p-5 shadow-sm dark:border-slate-700/80 dark:border-l-emerald-500 dark:bg-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Arrecadado</span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-sm font-bold text-emerald-600 dark:text-emerald-400">💰</span>
         </div>
-        <select id="monthHistorySelect" class="themed-input" style="font-weight: 700; cursor: pointer;" aria-label="Selecionar competência">
-          <option value="">Carregando...</option>
-        </select>
-        <p style="margin: 0; font-size: 11px; color: var(--text-muted);">
-          Selecione qualquer competência para conferir o histórico salvo.
+        <div id="kpiArrecadado" class="mt-2 text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 sm:text-3xl">
+          R$ 0,00
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <strong id="kpiPagosSub" class="text-slate-700 dark:text-slate-200">0</strong> contribuições confirmadas
         </p>
       </div>
 
-      <!-- Filtro de Status -->
-      <div class="card card-pad">
-        <div class="slicer-header">
-          <h2 class="section-heading">🔽 Filtrar por Status</h2>
-          <button type="button" id="btnResetFilters" class="link-btn">Limpar</button>
+      <!-- KPI 2: Meta Geral do Mês (Dinâmica sem Férias) -->
+      <div class="rounded-2xl border border-slate-200 border-l-4 border-l-amber-500 bg-white p-5 shadow-sm dark:border-slate-700/80 dark:border-l-amber-500 dark:bg-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Meta Geral do Mês</span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-sm font-bold text-amber-600 dark:text-amber-400">🎯</span>
         </div>
-        <div class="slicer-grid" id="statusSlicerGroup">
-          <button type="button" data-status="TODOS" class="slicer-btn active">
-            <span>Todos</span>
-            <span id="badgeCountAll" class="slicer-badge" style="background: rgba(148,163,184,0.22);">0</span>
-          </button>
-          <button type="button" data-status="PAGO" class="slicer-btn">
-            <span style="display: inline-flex; align-items: center; gap: 7px;"><span class="dot dot-teal"></span> PAGO</span>
-            <span id="badgeCountPaid" class="slicer-badge" style="background: var(--accent-teal-bg); color: var(--accent-teal);">0</span>
-          </button>
-          <button type="button" data-status="PENDENTE" class="slicer-btn">
-            <span style="display: inline-flex; align-items: center; gap: 7px;"><span class="dot dot-rose"></span> PENDENTE</span>
-            <span id="badgeCountPending" class="slicer-badge" style="background: var(--accent-rose-bg); color: var(--accent-rose);">0</span>
-          </button>
-          <button type="button" data-status="FERIAS" class="slicer-btn">
-            <span style="display: inline-flex; align-items: center; gap: 7px;"><span class="dot dot-cyan"></span> FÉRIAS</span>
-            <span id="badgeCountVacation" class="slicer-badge" style="background: var(--accent-sky-bg); color: var(--accent-sky);">0</span>
-          </button>
+        <div id="kpiMetaGeral" class="mt-2 text-2xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400 sm:text-3xl">
+          R$ 0,00
+        </div>
+        <p id="kpiMetaFormula" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          0 ativos · férias isentos da meta
+        </p>
+      </div>
+
+      <!-- KPI 3: Falta Arrecadar -->
+      <div class="rounded-2xl border border-slate-200 border-l-4 border-l-rose-500 bg-white p-5 shadow-sm dark:border-slate-700/80 dark:border-l-rose-500 dark:bg-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Falta Arrecadar</span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/15 text-sm font-bold text-rose-600 dark:text-rose-400">⏳</span>
+        </div>
+        <div id="kpiFaltaArrecadar" class="mt-2 text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400 sm:text-3xl">
+          R$ 0,00
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <strong id="kpiPendentesSub" class="text-rose-600 dark:text-rose-400">0</strong> pendentes no mês
+        </p>
+      </div>
+
+      <!-- KPI 4: Progresso & Contagem de Status -->
+      <div class="rounded-2xl border border-slate-200 border-l-4 border-l-cyan-500 bg-white p-5 shadow-sm dark:border-slate-700/80 dark:border-l-cyan-500 dark:bg-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progresso da Meta</span>
+          <span id="kpiProgressoPct" class="rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">0,0%</span>
+        </div>
+        <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+          <div id="kpiProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+          <span class="text-emerald-600 dark:text-emerald-400">✅ <span id="countPaidBadge">0</span> Pagos</span>
+          <span class="text-rose-600 dark:text-rose-400">⏳ <span id="countPendingBadge">0</span> Pend.</span>
+          <span class="text-cyan-600 dark:text-cyan-400">🏖️ <span id="countVacationBadge">0</span> Férias</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linha 2: Gráfico Chart.js + Card PIX & Ação Direta WhatsApp (Sem Prévia de Texto) -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Gráfico de Distribuição -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/80 dark:bg-slate-800 lg:col-span-7">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">📊 Distribuição Financeira & Status</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Comparativo em tempo real entre Arrecadado, Pendente e Isenção por Férias</p>
+          </div>
+        </div>
+        <div class="relative h-60 w-full">
+          <canvas id="financeChart"></canvas>
         </div>
       </div>
 
-      <!-- Busca -->
-      <div class="card card-pad">
-        <label for="searchInput" class="section-heading">🔍 Buscar Participante</label>
-        <div style="margin-top: 8px;">
-          <input type="text" id="searchInput" placeholder="Nome do participante..." class="themed-input" />
-        </div>
-      </div>
-
-      <!-- Meta Dinâmica & Administração -->
-      <div class="card card-pad" style="display: flex; flex-direction: column; gap: 12px;">
-        <h2 class="section-heading">⚙️ Meta & Administração</h2>
-
-        <div>
-          <span style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">
-            Meta Geral do Mês (Sem Férias)
-          </span>
-          <div class="meta-auto-box">
-            <div>
-              <strong id="sidebarMetaGeralValor" style="font-size: 16px; display: block;">R$ 0,00</strong>
-              <span id="sidebarMetaFormula" style="font-size: 11px; color: var(--text-muted);">0 ativos</span>
-            </div>
-            <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 9999px; background: rgba(245, 158, 11, 0.22); color: var(--accent-gold);">
-              Dinâmica
-            </span>
-          </div>
-        </div>
-
-        <div id="readOnlyNoticeBox" class="readonly-notice">
-          🔒 <strong>Modo Consulta:</strong> Clique em <strong>Desbloquear Edição</strong> no topo para marcar pagos/pendentes, ativar férias ou gerenciar participantes.
-        </div>
-
-        <div id="adminControlsWrapper" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
-          <hr class="divider" />
-
-          <!-- Chave PIX do Mês -->
-          <div style="display: flex; flex-direction: column; gap: 6px;">
-            <label for="adminPixInput" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">
-              🔑 Chave PIX do Mês
-            </label>
-            <div style="display: flex; gap: 6px;">
-              <input type="text" id="adminPixInput" class="themed-input" style="font-family: var(--font-mono); font-weight: 700;" />
-              <button type="button" id="btnSavePix" class="btn btn-gold btn-sm">Salvar</button>
-            </div>
-          </div>
-
-          <hr class="divider" />
-
-          <!-- Incluir Participante -->
-          <form id="addParticipantForm" style="display: flex; flex-direction: column; gap: 8px;">
-            <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">+ Adicionar Participante</span>
-            <input type="text" id="newParticipantName" placeholder="Nome..." required class="themed-input" />
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <div>
-                <label for="newParticipantValue" style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px;">
-                  Cota (R$)
-                </label>
-                <input type="number" id="newParticipantValue" value="30" min="0" step="1" required class="themed-input" style="font-weight: 700;" />
-              </div>
-              <div>
-                <label for="newParticipantStatus" style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px;">
-                  Status
-                </label>
-                <select id="newParticipantStatus" class="themed-input" style="font-weight: 600;">
-                  <option value="PENDENTE">PENDENTE</option>
-                  <option value="PAGO">PAGO</option>
-                  <option value="FERIAS">FÉRIAS</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 2px;">
-              + Incluir no Mês
+      <!-- Card PIX & Compartilhamento Rápido WhatsApp -->
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/80 dark:bg-slate-800 lg:col-span-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">🔑 Pagamento & Grupo</h2>
+            <button
+              type="button"
+              id="btnOpenEditConfig"
+              class="hidden rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300"
+            >
+              ⚙️ Editar PIX / Cota
             </button>
-          </form>
+          </div>
+
+          <!-- Caixa da Chave PIX -->
+          <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">Chave PIX Oficial do Mês</span>
+            <div class="mt-1.5 flex items-center justify-between gap-2">
+              <span id="pixKeyDisplay" class="truncate font-mono text-base font-extrabold text-slate-900 dark:text-white sm:text-lg">
+                71987072207
+              </span>
+              <button
+                type="button"
+                id="btnCopyPix"
+                class="shrink-0 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-stone-950 shadow hover:bg-amber-400 active:scale-95 transition"
+              >
+                📋 Copiar Chave PIX
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            Envie o resumo atualizado diretamente no grupo do WhatsApp com lista de pagantes, pendentes, integrantes em férias e a chave PIX.
+          </p>
+        </div>
+
+        <!-- Botão de Destaque WhatsApp (Sem Caixa de Prévia na Tela) -->
+        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <button
+            type="button"
+            id="btnCopyWhatsApp"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 active:scale-[0.99] transition"
+          >
+            <span>📱 Copiar Mensagem WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linha 3: Tabela de Participantes -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-800" aria-label="Tabela de Participantes">
+      <div class="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/80 p-5 dark:border-slate-700 dark:bg-slate-800/90 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">
+            👥 Participantes — <span id="tableMonthTitle" class="text-amber-600 dark:text-amber-400">Dezembro / 2026</span>
+          </h2>
+          <p id="tableModeHint" class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Modo leitura pública. Faça login como Admin para registrar pagamentos ou ativar férias.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Filtro rápido por status -->
+          <select
+            id="statusFilterSelect"
+            aria-label="Filtrar participantes por status"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-amber-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <option value="TODOS">Todos os Status</option>
+            <option value="PAGO">✅ Pagos</option>
+            <option value="PENDENTE">⏳ Pendentes</option>
+            <option value="FERIAS">🏖️ Em Férias</option>
+          </select>
+
+          <!-- Botão + Adicionar Participante (Visível apenas no Modo Admin) -->
+          <button
+            type="button"
+            id="btnOpenAddParticipant"
+            class="hidden items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-stone-950 shadow hover:bg-amber-400 active:scale-95 transition"
+          >
+            <span>+ Adicionar Participante</span>
+          </button>
         </div>
       </div>
 
-    </aside>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-100/70 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400">
+              <th class="px-5 py-3.5">Participante</th>
+              <th class="px-4 py-3.5 text-right">Cota (R$)</th>
+              <th class="px-4 py-3.5 text-center">Status</th>
+              <th class="px-4 py-3.5 text-center">Data Pagamento</th>
+              <th id="actionsColHeader" class="hidden px-5 py-3.5 text-center">Ações Admin</th>
+            </tr>
+          </thead>
+          <tbody id="participantsTableBody" class="divide-y divide-slate-200 text-sm dark:divide-slate-700/70">
+            <!-- Linhas renderizadas via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <!-- Área Principal: KPIs, Gráficos Chart.js e Tabela -->
-    <main class="canvas-area">
-
-      <!-- KPI Cards -->
-      <section class="kpi-grid" aria-label="Indicadores Financeiros">
-        <div class="card kpi-card kpi-border-teal">
-          <div class="kpi-top">
-            <span class="kpi-label">Arrecadado (R$)</span>
-            <span style="color: var(--accent-teal); font-weight: 800;">✅</span>
-          </div>
-          <div id="kpiArrecadado" class="kpi-main-value" style="color: var(--accent-teal);">R$ 0,00</div>
-          <div class="kpi-footer">
-            <span>Atingimento: <strong id="kpiPctAtingido" style="color: var(--text-primary);">0,0%</strong></span>
-            <span><strong id="kpiCountPagos">0</strong> pagos</span>
-          </div>
-        </div>
-
-        <div class="card kpi-card kpi-border-amber">
-          <div class="kpi-top">
-            <span class="kpi-label">Meta Geral do Mês (R$)</span>
-            <span style="color: var(--accent-gold); font-weight: 800;">🎯</span>
-          </div>
-          <div>
-            <div id="kpiMetaGeral" class="kpi-main-value" style="color: var(--accent-gold); margin-bottom: 4px;">R$ 0,00</div>
-            <div class="progress-track">
-              <div id="kpiProgressBar" class="progress-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-          <div class="kpi-footer" style="margin-top: 6px;">
-            <span id="kpiMetaDetalhe">0 ativos</span>
-            <span>Férias isentos</span>
-          </div>
-        </div>
-
-        <div class="card kpi-card kpi-border-rose">
-          <div class="kpi-top">
-            <span class="kpi-label">Falta Arrecadar (R$)</span>
-            <span style="color: var(--accent-rose); font-weight: 800;">⏳</span>
-          </div>
-          <div id="kpiFaltaArrecadar" class="kpi-main-value" style="color: var(--accent-rose);">R$ 0,00</div>
-          <div class="kpi-footer">
-            <span>Pendentes: <strong id="kpiCountPendentes" style="color: var(--accent-rose);">0</strong></span>
-            <span>Em férias: <strong id="kpiCountFerias" style="color: var(--accent-sky);">0</strong></span>
-          </div>
-        </div>
-
-        <div class="card kpi-card kpi-border-cyan">
-          <div class="kpi-top">
-            <span class="kpi-label">Resumo de Status</span>
-            <span style="color: var(--accent-sky); font-weight: 800;">👥</span>
-          </div>
-          <div id="kpiStatusResumo" class="kpi-main-value" style="font-size: 17px; color: var(--text-primary); margin: 11px 0;">
-            0 Pagos · 0 Pend. · 0 Férias
-          </div>
-          <div class="kpi-footer">
-            <span>Total cadastrados: <strong id="kpiTotalCadastrados">0</strong></span>
-            <span id="kpiExibindoFiltro">Exibindo 0</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Gráficos Chart.js -->
-      <section class="charts-grid" aria-label="Gráficos Interativos">
-        <div class="card chart-card">
-          <div class="chart-header">
-            <h3 class="chart-title">Distribuição por Status (R$)</h3>
-            <p class="chart-subtitle">Arrecadado, pendente e isenção por férias no mês</p>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="statusBreakdownChart"></canvas>
-          </div>
-        </div>
-
-        <div class="card chart-card">
-          <div class="chart-header">
-            <h3 class="chart-title">Histórico Mensal (Arrecadado vs. Meta)</h3>
-            <p class="chart-subtitle">Comparativo das competências salvas no histórico</p>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="monthlyHistoryChart"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- Tabela de Participantes -->
-      <section class="card table-card" aria-label="Lista de Participantes">
-        <div class="table-header">
-          <div>
-            <h3 style="margin: 0; font-size: 14px; font-weight: 800;">
-              📋 Participantes — <span id="tableMonthLabel" style="color: var(--accent-gold);">...</span>
-            </h3>
-            <p id="tableHintText" style="margin: 3px 0 0; font-size: 12px; color: var(--text-muted);">
-              Modo consulta ativo. Desbloqueie a edição no topo para gerenciar pagamentos e férias.
-            </p>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span class="status-pill pill-paid">✅ PAGO</span>
-            <span class="status-pill pill-pending">⏳ PENDENTE</span>
-            <span class="status-pill pill-vacation">🏖️ FÉRIAS</span>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Participante</th>
-                <th class="text-right">Cota</th>
-                <th class="text-right">Pago</th>
-                <th class="text-right">Falta</th>
-                <th class="text-center">Status</th>
-                <th class="text-center">Ações</th>
-              </tr>
-            </thead>
-            <tbody id="participantsTableBody">
-              <tr>
-                <td colspan="7" class="text-center" style="padding: 28px; color: var(--text-muted);">
-                  Carregando participantes...
-                </td>
-              </tr>
-            </tbody>
-            <tfoot id="participantsTableFoot"></tfoot>
-          </table>
-        </div>
-      </section>
-
-    </main>
-  </div>
+  </main>
 
   <!-- Rodapé -->
-  <footer class="app-footer">
-    <div class="container footer-inner">
-      <div>☕ <strong>Vaquinha do Café — <span id="footerMonthLabel">...</span></strong> • Supabase Realtime & Histórico</div>
-      <div>Chave PIX: <strong id="footerPixLabel" style="font-family: var(--font-mono); color: var(--accent-gold);">71987072207</strong></div>
+  <footer class="border-t border-slate-200 bg-white py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
+      <span>☕ <strong>Vaquinha do Café</strong> • Controle Mensal Colaborativo</span>
+      <span>Sincronizado em tempo real via Supabase</span>
     </div>
   </footer>
 
@@ -1319,100 +555,66 @@
       "use strict";
 
       // =======================================================================
-      // 1. CONFIGURAÇÃO E CREDENCIAIS
+      // 1. CONFIGURAÇÃO SUPABASE (APENAS URL E CHAVE PÚBLICA ANON)
       // =======================================================================
       const SUPABASE_URL = "https://djernwqzdqvcchnabvil.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_A7E1RxP2h0DJD72rXE5tSw_ZOM18hX6";
-      const ADMIN_PIN = "1234"; // Altere aqui conforme desejar
 
       const DEFAULT_PIX = "71987072207";
-      const DEFAULT_QUOTA = 30;
-      const THEME_STORAGE_KEY = "vaquinha_cafe_theme_v1";
-      const FALLBACK_STORAGE_KEY = "vaquinha_cafe_fallback_v1";
+      const DEFAULT_QUOTA = 25;
+      const THEME_KEY = "vaquinha_cafe_theme_v2";
 
-      const MONTH_NAMES_PT = [
+      const DEFAULT_PARTICIPANTS = [
+        { nome: "Jackson",  valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 1 },
+        { nome: "Evilásio", valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 2 },
+        { nome: "Júlio",    valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 3 },
+        { nome: "Mateus",   valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 4 },
+        { nome: "Fábio",    valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 5 },
+        { nome: "Deivinho", valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 6 },
+        { nome: "Jonathas", valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 7 },
+        { nome: "Enzo",     valor_devido: 25, valor_pago: 0, status: "PENDENTE", ordem: 8 }
+      ];
+
+      const MONTH_NAMES = [
         "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
         "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"
       ];
 
-      const DEFAULT_PARTICIPANTS_SEED = [
-        { nome: "Jackson",  valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 1 },
-        { nome: "Julio",    valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 2 },
-        { nome: "Enzo",     valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 3 },
-        { nome: "Deivinho", valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 4 },
-        { nome: "Jonathas", valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 5 },
-        { nome: "Evilásio", valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 6 },
-        { nome: "Fábio",    valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 7 },
-        { nome: "Mateus",   valor_devido: 30, valor_pago: 0, status: "PENDENTE", ordem: 8 }
-      ];
-
       // =======================================================================
-      // 2. ESTADO GLOBAL & CLIENTES
+      // 2. ESTADO DA APLICAÇÃO
       // =======================================================================
-      let supabaseClient = null;
-      try {
-        if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        }
-      } catch (e) {
-        console.error("Falha ao instanciar cliente Supabase:", e);
-      }
-
       const state = {
         meses: [],
-        allParticipants: [],      // Usado para gráfico histórico mensal
-        activeCompetencia: "",
+        activeCompetencia: getCurrentYearMonth(),
         participants: [],
         isAdmin: false,
+        adminEmail: "",
         statusFilter: "TODOS",
-        searchQuery: "",
-        usingFallback: false,
-        fallbackReason: ""
+        connectionMode: "CONNECTING", // 'CONNECTING' | 'PUBLIC' | 'ADMIN' | 'OFFLINE'
+        alertMessage: ""
       };
 
-      let pendingRemoveId = null;
-      let toastTimer = null;
+      let supabaseClient = null;
+      let chartInstance = null;
       let realtimeChannel = null;
-      let statusChartInstance = null;
-      let historyChartInstance = null;
+      let pendingRemoveId = null;
+      let toastTimeout = null;
 
       // =======================================================================
-      // 3. TEMA (CLARO / ESCURO)
-      // =======================================================================
-      let currentTheme = "dark";
-      try {
-        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-        if (savedTheme === "light" || savedTheme === "dark") {
-          currentTheme = savedTheme;
-        }
-      } catch (e) { /* ignore */ }
-
-      function applyTheme(theme) {
-        currentTheme = theme === "light" ? "light" : "dark";
-        document.documentElement.classList.toggle("light-theme", currentTheme === "light");
-        try {
-          localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
-        } catch (e) { /* ignore */ }
-
-        document.getElementById("themeToggleIcon").textContent = currentTheme === "dark" ? "☀️" : "🌙";
-        document.getElementById("themeToggleText").textContent = currentTheme === "dark" ? "Modo Claro" : "Modo Escuro";
-      }
-
-      applyTheme(currentTheme);
-
-      // =======================================================================
-      // 4. UTILITÁRIOS
+      // 3. FUNÇÕES UTILITÁRIAS & TEMA
       // =======================================================================
       function getCurrentYearMonth() {
         const now = new Date();
-        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        return `${y}-${m}`;
       }
 
       function getNextYearMonth(ym) {
         if (!ym || !ym.includes("-")) return getCurrentYearMonth();
-        const parts = ym.split("-");
-        let y = parseInt(parts[0], 10);
-        let m = parseInt(parts[1], 10) + 1;
+        const [yStr, mStr] = ym.split("-");
+        let y = parseInt(yStr, 10);
+        let m = parseInt(mStr, 10) + 1;
         if (m > 12) {
           m = 1;
           y += 1;
@@ -1420,34 +622,37 @@
         return `${y}-${String(m).padStart(2, "0")}`;
       }
 
-      function formatYearMonthPT(ym) {
+      function formatCompetenciaPT(ym) {
         if (!ym || !ym.includes("-")) return "MÊS ATUAL";
-        const [year, monthStr] = ym.split("-");
-        const idx = parseInt(monthStr, 10) - 1;
-        const name = MONTH_NAMES_PT[idx] || monthStr;
-        return `${name} / ${year}`;
+        const [y, mStr] = ym.split("-");
+        const idx = parseInt(mStr, 10) - 1;
+        return `${MONTH_NAMES[idx] || mStr} / ${y}`;
       }
 
-      function formatBRL(val) {
-        return Number(val || 0).toLocaleString("pt-BR", {
+      function formatBRL(value) {
+        return Number(value || 0).toLocaleString("pt-BR", {
           style: "currency",
           currency: "BRL",
           minimumFractionDigits: 2
         });
       }
 
-      function formatNumberBR(val) {
-        return Number(val || 0).toLocaleString("pt-BR", {
+      function formatNumberBR(value) {
+        return Number(value || 0).toLocaleString("pt-BR", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
       }
 
-      function formatPct(val) {
-        return Number(val || 0).toLocaleString("pt-BR", {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1
-        }) + "%";
+      function formatDateBR(isoStr) {
+        if (!isoStr) return "—";
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return "—";
+          return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+        } catch (e) {
+          return "—";
+        }
       }
 
       function escapeHTML(str) {
@@ -1459,518 +664,448 @@
           .replace(/'/g, "&#039;");
       }
 
-      function showToast(message, icon) {
+      function showToast(message, icon = "✅") {
         const toast = document.getElementById("toast");
         document.getElementById("toastMessage").textContent = message;
-        document.getElementById("toastIcon").textContent = icon || "✔";
-        toast.classList.remove("toast-hidden");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.add("toast-hidden");
+        document.getElementById("toastIcon").textContent = icon;
+        toast.classList.remove("hidden");
+        toast.classList.add("flex");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add("hidden");
+          toast.classList.remove("flex");
         }, 3200);
       }
 
-      function copyToClipboard(text, msg) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
+      function copyToClipboard(text, feedbackMsg) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
         try {
           document.execCommand("copy");
-          showToast(msg, "📋");
+          showToast(feedbackMsg, "📋");
         } catch (err) {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast(msg, "📋"));
+            navigator.clipboard.writeText(text).then(() => showToast(feedbackMsg, "📋"));
           } else {
             showToast("Não foi possível copiar automaticamente.", "⚠️");
           }
         }
-        document.body.removeChild(ta);
+        document.body.removeChild(textarea);
       }
 
-      function updateStatusUI() {
-        const pill = document.getElementById("supabaseStatusPill");
-        const text = document.getElementById("supabaseStatusText");
-        const banner = document.getElementById("diagnosticBanner");
-        const bannerMsg = document.getElementById("diagnosticMessage");
+      function applyTheme(theme) {
+        const isDark = theme !== "light";
+        document.documentElement.classList.toggle("dark", isDark);
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+        } catch (e) { /* ignore */ }
+        document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+        document.getElementById("themeLabel").textContent = isDark ? "Tema Claro" : "Tema Escuro";
+      }
 
-        pill.classList.remove("online", "fallback");
-        if (state.usingFallback) {
-          pill.classList.add("fallback");
-          text.textContent = "Modo Local (Contingência)";
-          banner.classList.remove("hidden");
-          bannerMsg.textContent = `⚠️ ${state.fallbackReason || "Supabase indisponível no momento."} Os dados estão operando em contingência local.`;
-        } else {
-          pill.classList.add("online");
-          text.textContent = "Supabase Conectado";
-          banner.classList.add("hidden");
+      // Aplica tema salvo imediatamente antes de qualquer renderização
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+        applyTheme(savedTheme);
+      } catch (e) {
+        applyTheme("dark");
+      }
+
+      // =======================================================================
+      // 4. INICIALIZAÇÃO DO SUPABASE & LEITURA SEGURA (SEM ESCRITA ANÔNIMA)
+      // =======================================================================
+      function initSupabaseClient() {
+        try {
+          if (window.supabase && typeof window.supabase.createClient === "function") {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+        } catch (err) {
+          console.error("Erro ao instanciar Supabase:", err);
+          supabaseClient = null;
         }
       }
 
-      // =======================================================================
-      // 5. FALLBACK LOCAL SEGURO (QUANDO OFFLINE OU SEM TABELAS NO SUPABASE)
-      // =======================================================================
-      function loadFallbackStore() {
+      async function checkCurrentSession() {
+        if (!supabaseClient) return;
         try {
-          const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.meses) && Array.isArray(parsed.participantes)) {
-              return parsed;
-            }
+          const { data, error } = await supabaseClient.auth.getSession();
+          if (!error && data && data.session && data.session.user) {
+            state.isAdmin = true;
+            state.adminEmail = data.session.user.email || "";
+          } else {
+            state.isAdmin = false;
+            state.adminEmail = "";
           }
-        } catch (e) { /* ignore */ }
-
-        const comp = getCurrentYearMonth();
-        const initial = {
-          meses: [{ id: "m-" + comp, competencia: comp, chave_pix: DEFAULT_PIX, fechado: false }],
-          participantes: DEFAULT_PARTICIPANTS_SEED.map((p, idx) => ({
-            id: `p-${comp}-${idx + 1}`,
-            competencia: comp,
-            nome: p.nome,
-            valor_devido: p.valor_devido,
-            valor_pago: p.valor_pago,
-            status: p.status,
-            ordem: p.ordem
-          }))
-        };
-        saveFallbackStore(initial);
-        return initial;
+        } catch (err) {
+          console.warn("Falha ao verificar sessão:", err);
+          state.isAdmin = false;
+          state.adminEmail = "";
+        }
       }
 
-      function saveFallbackStore(store) {
-        try {
-          localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(store));
-        } catch (e) { /* ignore */ }
-      }
-
-      function activateFallback(reason, preferComp) {
-        state.usingFallback = true;
-        state.fallbackReason = reason;
-        const store = loadFallbackStore();
-        state.meses = [...store.meses].sort((a, b) => b.competencia.localeCompare(a.competencia));
-        state.allParticipants = store.participantes;
-
-        const chosen = preferComp && state.meses.some(m => m.competencia === preferComp)
-          ? preferComp
-          : (state.activeCompetencia && state.meses.some(m => m.competencia === state.activeCompetencia)
-            ? state.activeCompetencia
-            : (state.meses[0] ? state.meses[0].competencia : getCurrentYearMonth()));
-
-        state.activeCompetencia = chosen;
-        state.participants = store.participantes
-          .filter(p => p.competencia === chosen)
-          .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-
-        updateStatusUI();
-        renderMonthDropdown();
-        renderAll();
-      }
-
-      // =======================================================================
-      // 6. CAMADA DE DADOS SUPABASE + REALTIME
-      // =======================================================================
-      async function bootstrapData(preferComp) {
+      /**
+       * Carrega os meses e participantes via SELECT puro.
+       * NUNCA executa INSERT/UPDATE quando state.isAdmin === false.
+       */
+      async function loadDashboardData(preferredCompetencia) {
         if (!supabaseClient) {
-          activateFallback("Cliente Supabase não inicializado.", preferComp);
+          state.connectionMode = "OFFLINE";
+          state.alertMessage = "Não foi possível carregar o cliente Supabase. Verifique sua conexão.";
+          renderAll();
           return;
         }
 
         try {
-          const { data: mesesData, error: mesesErr } = await supabaseClient
+          // 1. Busca todos os meses cadastrados (SELECT puro)
+          const { data: mesesData, error: mesesError } = await supabaseClient
             .from("vaquinha_meses")
             .select("*")
             .order("competencia", { ascending: false });
 
-          if (mesesErr) {
-            throw new Error(mesesErr.message || "Erro ao consultar vaquinha_meses");
+          if (mesesError) throw mesesError;
+
+          state.meses = Array.isArray(mesesData) ? mesesData : [];
+
+          // 2. Se o banco estiver vazio:
+          if (state.meses.length === 0) {
+            const currentYM = getCurrentYearMonth();
+            state.activeCompetencia = currentYM;
+
+            if (state.isAdmin) {
+              // Apenas se logado como Admin, inicializa o mês atual automaticamente
+              await ensureMonthExistsForAdmin(currentYM, DEFAULT_QUOTA, false);
+              return;
+            } else {
+              // Visitante anônimo: não escreve no banco, exibe aviso amigável
+              state.participants = [];
+              state.connectionMode = "PUBLIC";
+              state.alertMessage = "Aguardando inicialização do mês pelo administrador.";
+              renderAll();
+              return;
+            }
           }
 
-          let targetComp = preferComp || state.activeCompetencia;
-
-          if (!mesesData || mesesData.length === 0) {
-            const initComp = getCurrentYearMonth();
-            const { error: insMesErr } = await supabaseClient
-              .from("vaquinha_meses")
-              .insert([{ competencia: initComp, chave_pix: DEFAULT_PIX, fechado: false }]);
-            if (insMesErr) throw new Error(insMesErr.message);
-
-            const seedRows = DEFAULT_PARTICIPANTS_SEED.map(p => ({
-              competencia: initComp,
-              nome: p.nome,
-              valor_devido: p.valor_devido,
-              valor_pago: p.valor_pago,
-              status: p.status,
-              ordem: p.ordem
-            }));
-            const { error: insPartErr } = await supabaseClient
-              .from("vaquinha_participantes")
-              .insert(seedRows);
-            if (insPartErr) throw new Error(insPartErr.message);
-
-            targetComp = initComp;
+          // 3. Define qual competência exibir
+          let targetComp = preferredCompetencia || state.activeCompetencia;
+          if (!targetComp || !state.meses.some(m => m.competencia === targetComp)) {
+            targetComp = state.meses[0].competencia;
           }
+          state.activeCompetencia = targetComp;
 
-          await refreshFromSupabase(targetComp);
-          state.usingFallback = false;
-          state.fallbackReason = "";
-          updateStatusUI();
-          setupRealtimeSubscription();
+          // 4. Busca participantes da competência selecionada (SELECT puro)
+          const { data: partData, error: partError } = await supabaseClient
+            .from("vaquinha_participantes")
+            .select("*")
+            .eq("competencia", targetComp)
+            .order("ordem", { ascending: true })
+            .order("nome", { ascending: true });
+
+          if (partError) throw partError;
+
+          state.participants = Array.isArray(partData) ? partData : [];
+          state.connectionMode = state.isAdmin ? "ADMIN" : "PUBLIC";
+          state.alertMessage = state.participants.length === 0
+            ? (state.isAdmin ? "Nenhum participante cadastrado neste mês. Adicione acima." : "Aguardando inicialização dos participantes pelo administrador.")
+            : "";
+
+          renderAll();
         } catch (err) {
-          console.warn("Fallback ativado:", err);
-          const msg = (err && err.message && err.message.includes("does not exist"))
-            ? "Tabelas vaquinha_meses / vaquinha_participantes ainda não criadas no SQL Editor."
-            : "Sem conexão com o Supabase ou tabelas pendentes.";
-          activateFallback(msg, preferComp);
+          console.error("Erro ao consultar Supabase:", err);
+          state.connectionMode = "OFFLINE";
+          state.alertMessage = "Não foi possível sincronizar com o banco no momento. Tente atualizar.";
+          renderAll();
         }
       }
 
-      async function refreshFromSupabase(targetComp) {
-        const { data: mesesData, error: mesesErr } = await supabaseClient
-          .from("vaquinha_meses")
-          .select("*")
-          .order("competencia", { ascending: false });
-        if (mesesErr) throw mesesErr;
+      /**
+       * Chamada EXCLUSIVA quando state.isAdmin === true.
+       * Garante que a competência exista no banco e popula os 8 participantes padrão caso vazia.
+       */
+      async function ensureMonthExistsForAdmin(competencia, quotaValue = DEFAULT_QUOTA, keepVacation = false) {
+        if (!state.isAdmin || !supabaseClient) return;
 
-        const { data: allPartData, error: allPartErr } = await supabaseClient
-          .from("vaquinha_participantes")
-          .select("*")
-          .order("ordem", { ascending: true });
-        if (allPartErr) throw allPartErr;
+        try {
+          const { data: existingMes } = await supabaseClient
+            .from("vaquinha_meses")
+            .select("*")
+            .eq("competencia", competencia)
+            .maybeSingle();
 
-        state.meses = mesesData || [];
-        state.allParticipants = allPartData || [];
+          const currentMesObj = state.meses.find(m => m.competencia === state.activeCompetencia);
+          const pixToUse = (currentMesObj && currentMesObj.chave_pix) ? currentMesObj.chave_pix : DEFAULT_PIX;
 
-        const chosen = targetComp && state.meses.some(m => m.competencia === targetComp)
-          ? targetComp
-          : (state.meses[0] ? state.meses[0].competencia : "");
+          if (!existingMes) {
+            const { error: insMesErr } = await supabaseClient
+              .from("vaquinha_meses")
+              .insert([{ competencia, chave_pix: pixToUse, fechado: false }]);
+            if (insMesErr) throw insMesErr;
+          }
 
-        state.activeCompetencia = chosen;
-        state.participants = state.allParticipants.filter(p => p.competencia === chosen);
+          const { data: existingParts } = await supabaseClient
+            .from("vaquinha_participantes")
+            .select("id")
+            .eq("competencia", competencia);
 
-        renderMonthDropdown();
-        renderAll();
+          if (!existingParts || existingParts.length === 0) {
+            const baseList = state.participants.length > 0 ? state.participants : DEFAULT_PARTICIPANTS;
+            const rows = baseList.map((p, idx) => {
+              const stayVacation = keepVacation && p.status === "FERIAS";
+              return {
+                competencia,
+                nome: p.nome,
+                valor_devido: Number(quotaValue) || DEFAULT_QUOTA,
+                valor_pago: 0,
+                status: stayVacation ? "FERIAS" : "PENDENTE",
+                ordem: p.ordem != null ? p.ordem : idx + 1
+              };
+            });
+
+            const { error: insPartErr } = await supabaseClient
+              .from("vaquinha_participantes")
+              .insert(rows);
+            if (insPartErr) throw insPartErr;
+          }
+
+          await loadDashboardData(competencia);
+        } catch (err) {
+          console.error("Erro ao inicializar mês pelo Admin:", err);
+          showToast("Erro ao criar dados iniciais no Supabase.", "⚠️");
+        }
       }
 
-      function setupRealtimeSubscription() {
+      function subscribeRealtime() {
         if (!supabaseClient) return;
         try {
           if (realtimeChannel) {
             supabaseClient.removeChannel(realtimeChannel);
           }
           realtimeChannel = supabaseClient
-            .channel("vaquinha-cafe-sync")
-            .on("postgres_changes", { event: "*", schema: "public", table: "vaquinha_meses" }, async () => {
-              if (!state.usingFallback) {
-                await refreshFromSupabase(state.activeCompetencia);
-              }
+            .channel("vaquinha-cafe-realtime")
+            .on("postgres_changes", { event: "*", schema: "public", table: "vaquinha_meses" }, () => {
+              loadDashboardData(state.activeCompetencia);
             })
-            .on("postgres_changes", { event: "*", schema: "public", table: "vaquinha_participantes" }, async () => {
-              if (!state.usingFallback) {
-                await refreshFromSupabase(state.activeCompetencia);
+            .on("postgres_changes", { event: "*", schema: "public", table: "vaquinha_participantes" }, (payload) => {
+              const changedComp = (payload.new && payload.new.competencia) || (payload.old && payload.old.competencia);
+              if (!changedComp || changedComp === state.activeCompetencia) {
+                loadDashboardData(state.activeCompetencia);
               }
             })
             .subscribe();
-        } catch (e) {
-          console.warn("Realtime indisponível:", e);
+        } catch (err) {
+          console.warn("Realtime não pôde ser iniciado:", err);
         }
       }
 
       // =======================================================================
-      // 7. AÇÕES ADMINISTRATIVAS (PROTEGIDAS POR ADMIN_PIN)
+      // 5. AÇÕES DO ADMINISTRADOR (PROTEGIDAS POR SUPABASE AUTH + RLS)
       // =======================================================================
-      function requireAdmin() {
-        if (!state.isAdmin) {
-          showToast("Desbloqueie o Modo Administrador com o PIN para editar.", "🔒");
-          openPinModal();
-          return false;
-        }
-        return true;
-      }
-
-      async function handleTogglePaid(id) {
-        if (!requireAdmin()) return;
+      async function togglePaymentStatus(id) {
+        if (!state.isAdmin || !supabaseClient) return;
         const person = state.participants.find(p => String(p.id) === String(id));
         if (!person) return;
 
         if (person.status === "FERIAS") {
-          showToast(`${person.nome} está em FÉRIAS. Clique em "↩️ Voltar" para reativar.`, "🏖️");
+          showToast(`${person.nome} está em FÉRIAS. Clique em "↩️ Voltar" primeiro.`, "🏖️");
           return;
         }
 
         const isPaid = person.status === "PAGO";
         const due = Math.max(0, parseFloat(person.valor_devido) || 0);
         const nextStatus = isPaid ? "PENDENTE" : "PAGO";
-        const nextPago = isPaid ? 0 : due;
+        const nextPaid = isPaid ? 0 : due;
+        const nowIso = new Date().toISOString();
 
-        if (state.usingFallback) {
-          const store = loadFallbackStore();
-          store.participantes = store.participantes.map(item =>
-            String(item.id) === String(id) ? { ...item, status: nextStatus, valor_pago: nextPago } : item
-          );
-          saveFallbackStore(store);
-          activateFallback(state.fallbackReason, state.activeCompetencia);
-        } else {
-          const { error } = await supabaseClient
-            .from("vaquinha_participantes")
-            .update({ status: nextStatus, valor_pago: nextPago, atualizado_em: new Date().toISOString() })
-            .eq("id", id);
-          if (error) {
-            showToast("Erro ao salvar alteração de pagamento.", "⚠️");
-            return;
-          }
-          await refreshFromSupabase(state.activeCompetencia);
+        const { error } = await supabaseClient
+          .from("vaquinha_participantes")
+          .update({
+            status: nextStatus,
+            valor_pago: nextPaid,
+            atualizado_em: nowIso
+          })
+          .eq("id", id);
+
+        if (error) {
+          console.error(error);
+          showToast("Erro ao atualizar pagamento.", "⚠️");
+          return;
         }
 
+        await loadDashboardData(state.activeCompetencia);
         showToast(
-          nextStatus === "PAGO" ? `${person.nome} marcado como PAGO.` : `${person.nome} marcado como PENDENTE.`,
-          nextStatus === "PAGO" ? "✅" : "⏳"
+          nextStatus === "PAGO" ? `Pagamento de ${person.nome} registrado!` : `${person.nome} voltou para PENDENTE.`,
+          nextStatus === "PAGO" ? "✅" : "↩️"
         );
       }
 
-      async function handleToggleVacation(id) {
-        if (!requireAdmin()) return;
+      async function toggleVacationStatus(id) {
+        if (!state.isAdmin || !supabaseClient) return;
         const person = state.participants.find(p => String(p.id) === String(id));
         if (!person) return;
 
         const isVacation = person.status === "FERIAS";
         const nextStatus = isVacation ? "PENDENTE" : "FERIAS";
 
-        if (state.usingFallback) {
-          const store = loadFallbackStore();
-          store.participantes = store.participantes.map(item =>
-            String(item.id) === String(id) ? { ...item, status: nextStatus, valor_pago: 0 } : item
-          );
-          saveFallbackStore(store);
-          activateFallback(state.fallbackReason, state.activeCompetencia);
-        } else {
-          const { error } = await supabaseClient
-            .from("vaquinha_participantes")
-            .update({ status: nextStatus, valor_pago: 0, atualizado_em: new Date().toISOString() })
-            .eq("id", id);
-          if (error) {
-            showToast("Erro ao atualizar status de férias.", "⚠️");
-            return;
-          }
-          await refreshFromSupabase(state.activeCompetencia);
+        const { error } = await supabaseClient
+          .from("vaquinha_participantes")
+          .update({
+            status: nextStatus,
+            valor_pago: 0,
+            atualizado_em: new Date().toISOString()
+          })
+          .eq("id", id);
+
+        if (error) {
+          console.error(error);
+          showToast("Erro ao atualizar status de férias.", "⚠️");
+          return;
         }
 
+        await loadDashboardData(state.activeCompetencia);
         showToast(
           isVacation
-            ? `${person.nome} retornou das férias (PENDENTE).`
-            : `${person.nome} colocado em FÉRIAS (isento no mês).`,
+            ? `${person.nome} retornou das férias e entrou na meta.`
+            : `${person.nome} marcado em FÉRIAS (isento no mês).`,
           isVacation ? "↩️" : "🏖️"
         );
       }
 
-      async function handleAddParticipant(nome, cota, status) {
-        if (!requireAdmin()) return;
+      async function addParticipant(nome, cota, status) {
+        if (!state.isAdmin || !supabaseClient) return;
+        const cleanStatus = status === "FERIAS" ? "FERIAS" : (status === "PAGO" ? "PAGO" : "PENDENTE");
+        const valorPago = cleanStatus === "PAGO" ? cota : 0;
         const nextOrdem = state.participants.length > 0
           ? Math.max(...state.participants.map(p => Number(p.ordem) || 0)) + 1
           : 1;
-        const cleanStatus = status === "FERIAS" ? "FERIAS" : (status === "PAGO" ? "PAGO" : "PENDENTE");
-        const valorPago = cleanStatus === "PAGO" ? cota : 0;
 
-        if (state.usingFallback) {
-          const store = loadFallbackStore();
-          store.participantes.push({
-            id: `p-${Date.now()}`,
+        const { error } = await supabaseClient
+          .from("vaquinha_participantes")
+          .insert([{
             competencia: state.activeCompetencia,
             nome,
             valor_devido: cota,
             valor_pago: valorPago,
             status: cleanStatus,
             ordem: nextOrdem
-          });
-          saveFallbackStore(store);
-          activateFallback(state.fallbackReason, state.activeCompetencia);
-        } else {
-          const { error } = await supabaseClient
-            .from("vaquinha_participantes")
-            .insert([{
-              competencia: state.activeCompetencia,
-              nome,
-              valor_devido: cota,
-              valor_pago: valorPago,
-              status: cleanStatus,
-              ordem: nextOrdem
-            }]);
-          if (error) {
-            showToast("Erro ao adicionar participante.", "⚠️");
-            return;
-          }
-          await refreshFromSupabase(state.activeCompetencia);
+          }]);
+
+        if (error) {
+          console.error(error);
+          showToast("Erro ao adicionar participante.", "⚠️");
+          return;
         }
 
-        showToast(`${nome} adicionado a ${formatYearMonthPT(state.activeCompetencia)}.`, "➕");
+        await loadDashboardData(state.activeCompetencia);
+        showToast(`${nome} adicionado ao mês!`, "➕");
       }
 
-      async function handleConfirmRemove() {
-        if (!requireAdmin() || !pendingRemoveId) return;
+      async function removeParticipantConfirmed() {
+        if (!state.isAdmin || !supabaseClient || !pendingRemoveId) return;
         const target = state.participants.find(p => String(p.id) === String(pendingRemoveId));
         const name = target ? target.nome : "Participante";
 
-        if (state.usingFallback) {
-          const store = loadFallbackStore();
-          store.participantes = store.participantes.filter(p => String(p.id) !== String(pendingRemoveId));
-          saveFallbackStore(store);
-          pendingRemoveId = null;
-          document.getElementById("removeModal").classList.add("hidden");
-          activateFallback(state.fallbackReason, state.activeCompetencia);
-        } else {
-          const { error } = await supabaseClient
-            .from("vaquinha_participantes")
-            .delete()
-            .eq("id", pendingRemoveId);
-          pendingRemoveId = null;
-          document.getElementById("removeModal").classList.add("hidden");
-          if (error) {
-            showToast("Erro ao remover participante.", "⚠️");
-            return;
-          }
-          await refreshFromSupabase(state.activeCompetencia);
+        const { error } = await supabaseClient
+          .from("vaquinha_participantes")
+          .delete()
+          .eq("id", pendingRemoveId);
+
+        pendingRemoveId = null;
+        closeModal("removeConfirmModal");
+
+        if (error) {
+          console.error(error);
+          showToast("Erro ao remover participante.", "⚠️");
+          return;
         }
 
-        showToast(`${name} removido deste mês.`, "🗑️");
+        await loadDashboardData(state.activeCompetencia);
+        showToast(`${name} removido do mês.`, "🗑️");
       }
 
-      async function handleSavePix(newPix) {
-        if (!requireAdmin()) return;
+      async function saveMonthConfig(newPix, batchQuotaRaw) {
+        if (!state.isAdmin || !supabaseClient) return;
         const cleanPix = newPix.trim();
         if (!cleanPix) {
           showToast("Informe uma chave PIX válida.", "⚠️");
           return;
         }
 
-        if (state.usingFallback) {
-          const store = loadFallbackStore();
-          store.meses = store.meses.map(m =>
-            m.competencia === state.activeCompetencia ? { ...m, chave_pix: cleanPix } : m
-          );
-          saveFallbackStore(store);
-          activateFallback(state.fallbackReason, state.activeCompetencia);
-        } else {
-          const { error } = await supabaseClient
-            .from("vaquinha_meses")
-            .update({ chave_pix: cleanPix })
-            .eq("competencia", state.activeCompetencia);
-          if (error) {
-            showToast("Erro ao salvar chave PIX.", "⚠️");
-            return;
-          }
-          await refreshFromSupabase(state.activeCompetencia);
-        }
+        const { error: pixErr } = await supabaseClient
+          .from("vaquinha_meses")
+          .update({ chave_pix: cleanPix })
+          .eq("competencia", state.activeCompetencia);
 
-        showToast("Chave PIX salva para o mês!", "🔑");
-      }
-
-      async function handleCreateNewMonth(newComp, keepVacation) {
-        if (!requireAdmin()) return;
-        if (!newComp) {
-          showToast("Escolha uma competência válida.", "⚠️");
+        if (pixErr) {
+          console.error(pixErr);
+          showToast("Erro ao atualizar chave PIX.", "⚠️");
           return;
         }
 
-        if (state.meses.some(m => m.competencia === newComp)) {
-          document.getElementById("newMonthModal").classList.add("hidden");
-          if (state.usingFallback) {
-            activateFallback(state.fallbackReason, newComp);
-          } else {
-            await refreshFromSupabase(newComp);
+        if (batchQuotaRaw !== "" && !isNaN(parseFloat(batchQuotaRaw))) {
+          const newQuota = Math.max(0, parseFloat(batchQuotaRaw));
+          for (const p of state.participants) {
+            const nextPaid = p.status === "PAGO" ? newQuota : 0;
+            await supabaseClient
+              .from("vaquinha_participantes")
+              .update({ valor_devido: newQuota, valor_pago: nextPaid })
+              .eq("id", p.id);
           }
-          showToast(`Competência ${formatYearMonthPT(newComp)} carregada.`, "📅");
-          return;
         }
 
-        const activeMes = state.meses.find(m => m.competencia === state.activeCompetencia);
-        const pixToUse = (activeMes && activeMes.chave_pix) ? activeMes.chave_pix : DEFAULT_PIX;
-        const baseList = state.participants.length > 0 ? state.participants : DEFAULT_PARTICIPANTS_SEED;
-
-        const clonedParticipants = baseList.map((p, idx) => {
-          const stayVacation = keepVacation && p.status === "FERIAS";
-          const cota = Math.max(0, parseFloat(p.valor_devido) || DEFAULT_QUOTA);
-          return {
-            competencia: newComp,
-            nome: p.nome,
-            valor_devido: cota,
-            valor_pago: 0,
-            status: stayVacation ? "FERIAS" : "PENDENTE",
-            ordem: p.ordem != null ? p.ordem : idx + 1
-          };
-        });
-
-        if (state.usingFallback) {
-          const store = loadFallbackStore();
-          store.meses.push({ id: "m-" + newComp, competencia: newComp, chave_pix: pixToUse, fechado: false });
-          clonedParticipants.forEach((row, i) => {
-            store.participantes.push({ id: `p-${newComp}-${i + 1}-${Date.now()}`, ...row });
-          });
-          saveFallbackStore(store);
-          document.getElementById("newMonthModal").classList.add("hidden");
-          activateFallback(state.fallbackReason, newComp);
-        } else {
-          const { error: mesErr } = await supabaseClient
-            .from("vaquinha_meses")
-            .insert([{ competencia: newComp, chave_pix: pixToUse, fechado: false }]);
-          if (mesErr) {
-            showToast("Erro ao criar novo mês no Supabase.", "⚠️");
-            return;
-          }
-
-          const { error: partErr } = await supabaseClient
-            .from("vaquinha_participantes")
-            .insert(clonedParticipants);
-          document.getElementById("newMonthModal").classList.add("hidden");
-          if (partErr) {
-            showToast("Mês criado, mas houve erro ao clonar participantes.", "⚠️");
-            return;
-          }
-          await refreshFromSupabase(newComp);
-        }
-
-        showToast(`Novo mês ${formatYearMonthPT(newComp)} criado!`, "🗓️");
+        closeModal("editConfigModal");
+        await loadDashboardData(state.activeCompetencia);
+        showToast("Configurações do mês atualizadas!", "⚙️");
       }
 
       // =======================================================================
-      // 8. CÁLCULOS, MENSAGEM WHATSAPP & RENDERIZAÇÃO
+      // 6. CÁLCULOS DINÂMICOS & MENSAGEM WHATSAPP
       // =======================================================================
-      function computeDynamicGoal(list) {
-        return list.reduce((sum, p) => {
+      function calculateMetrics() {
+        const list = state.participants;
+        const pagos = list.filter(p => p.status === "PAGO");
+        const pendentes = list.filter(p => p.status === "PENDENTE");
+        const ferias = list.filter(p => p.status === "FERIAS");
+        const ativosCount = list.length - ferias.length;
+
+        const arrecadado = list.reduce((sum, p) => sum + (parseFloat(p.valor_pago) || 0), 0);
+        // Meta dinâmica desconta participantes em FÉRIAS
+        const metaGeral = list.reduce((sum, p) => {
           if (p.status === "FERIAS") return sum;
-          const v = parseFloat(p.valor_devido);
-          return sum + (isNaN(v) || v < 0 ? 0 : v);
+          return sum + Math.max(0, parseFloat(p.valor_devido) || 0);
         }, 0);
+
+        const falta = Math.max(0, metaGeral - arrecadado);
+        const progressoPct = metaGeral > 0 ? (arrecadado / metaGeral) * 100 : 0;
+
+        return {
+          pagos,
+          pendentes,
+          ferias,
+          ativosCount,
+          arrecadado,
+          metaGeral,
+          falta,
+          progressoPct
+        };
       }
 
-      function getFilteredList() {
-        return state.participants.filter(p => {
-          const matchStatus = state.statusFilter === "TODOS" || p.status === state.statusFilter;
-          const matchName = p.nome.toLowerCase().includes(state.searchQuery.toLowerCase().trim());
-          return matchStatus && matchName;
-        });
-      }
-
-      function buildWhatsAppText() {
+      function buildWhatsAppSummary() {
         const mesObj = state.meses.find(m => m.competencia === state.activeCompetencia);
         const pix = (mesObj && mesObj.chave_pix) ? mesObj.chave_pix : DEFAULT_PIX;
-        const mesUpper = formatYearMonthPT(state.activeCompetencia);
+        const mesTitle = formatCompetenciaPT(state.activeCompetencia);
+        const { pagos, pendentes, ferias, arrecadado, metaGeral, falta } = calculateMetrics();
 
-        const pagos = state.participants.filter(p => p.status === "PAGO");
-        const pendentes = state.participants.filter(p => p.status === "PENDENTE");
-        const ferias = state.participants.filter(p => p.status === "FERIAS");
-
-        const arrecadado = state.participants.reduce((s, p) => s + (parseFloat(p.valor_pago) || 0), 0);
-        const meta = computeDynamicGoal(state.participants);
-
-        let lines = [];
-        lines.push(`☕ *VAQUINHA DO CAFÉ - ${mesUpper}* ☕`);
+        const lines = [];
+        lines.push(`☕ *VAQUINHA DO CAFÉ - ${mesTitle}* ☕`);
         lines.push("");
-        lines.push("📊 *Resumo Atual:*");
-        lines.push(`✅ Arrecadado: R$ ${formatNumberBR(arrecadado)} / Meta Geral do Mês: R$ ${formatNumberBR(meta)}`);
-        lines.push(`👥 Pagos: ${pagos.length} | Pendentes: ${pendentes.length} | Em Férias: ${ferias.length}`);
+        lines.push(`📊 *Resumo Financeiro:*`);
+        lines.push(`✅ Arrecadado: R$ ${formatNumberBR(arrecadado)} / Meta: R$ ${formatNumberBR(metaGeral)}`);
+        lines.push(`⏳ Falta: R$ ${formatNumberBR(falta)}`);
+        lines.push(`👥 Pagos: ${pagos.length} | Pendentes: ${pendentes.length} | Férias: ${ferias.length}`);
 
         if (pagos.length > 0) {
           lines.push("");
@@ -1982,8 +1117,8 @@
           lines.push("");
           lines.push(`⏳ *Pendentes (${pendentes.length}):*`);
           pendentes.forEach(p => {
-            const falta = Math.max(0, (parseFloat(p.valor_devido) || 0) - (parseFloat(p.valor_pago) || 0));
-            lines.push(`- ${p.nome} (R$ ${formatNumberBR(falta)})`);
+            const due = Math.max(0, (parseFloat(p.valor_devido) || 0) - (parseFloat(p.valor_pago) || 0));
+            lines.push(`- ${p.nome} (R$ ${formatNumberBR(due)})`);
           });
         }
 
@@ -1994,271 +1129,278 @@
 
         lines.push("");
         lines.push(`🔑 *Chave PIX:* ${pix}`);
-        lines.push("Favor enviar o comprovante após transferir! 🙏");
+        lines.push(`Favor enviar o comprovante após transferir! 🙏`);
 
         return lines.join("\n");
       }
 
-      function renderMonthDropdown() {
-        const select = document.getElementById("monthHistorySelect");
-        if (!state.meses.length) {
-          select.innerHTML = `<option value="">Sem meses</option>`;
-          return;
-        }
-        select.innerHTML = state.meses.map(m => {
-          const sel = m.competencia === state.activeCompetencia ? "selected" : "";
-          return `<option value="${escapeHTML(m.competencia)}" ${sel}>${escapeHTML(formatYearMonthPT(m.competencia))}</option>`;
-        }).join("");
-      }
+      // =======================================================================
+      // 7. RENDERIZAÇÃO DA INTERFACE (KPIs, TABELA, GRÁFICO E CABEÇALHO)
+      // =======================================================================
+      function renderHeaderAndControls() {
+        const mesTitle = formatCompetenciaPT(state.activeCompetencia);
+        document.getElementById("headerSubtitleMonth").textContent = mesTitle;
+        document.getElementById("tableMonthTitle").textContent = mesTitle;
 
-      function updateAdminControlsUI() {
-        const btn = document.getElementById("btnToggleAdmin");
-        const icon = document.getElementById("adminBtnIcon");
-        const label = document.getElementById("adminBtnText");
-        const readOnlyBox = document.getElementById("readOnlyNoticeBox");
-        const adminWrapper = document.getElementById("adminControlsWrapper");
-        const hint = document.getElementById("tableHintText");
+        // Badge de status de conexão/modo
+        const badge = document.getElementById("connectionBadge");
+        const badgeText = document.getElementById("connectionBadgeText");
+        const dot = badge.querySelector("span:first-child");
+
+        if (state.connectionMode === "ADMIN") {
+          badge.className = "inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300";
+          dot.className = "h-2 w-2 rounded-full bg-emerald-400";
+          badgeText.textContent = "Admin Ativo";
+        } else if (state.connectionMode === "PUBLIC") {
+          badge.className = "inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300";
+          dot.className = "h-2 w-2 rounded-full bg-cyan-400";
+          badgeText.textContent = "Modo Leitura";
+        } else if (state.connectionMode === "OFFLINE") {
+          badge.className = "inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-rose-300";
+          dot.className = "h-2 w-2 rounded-full bg-rose-400";
+          badgeText.textContent = "Offline";
+        } else {
+          badgeText.textContent = "Conectando...";
+        }
+
+        // Banner de aviso se houver
+        const alertBanner = document.getElementById("statusAlertBanner");
+        if (state.alertMessage) {
+          document.getElementById("statusAlertText").textContent = state.alertMessage;
+          alertBanner.classList.remove("hidden");
+        } else {
+          alertBanner.classList.add("hidden");
+        }
+
+        // Dropdown Histórico Mensal
+        const select = document.getElementById("monthHistorySelect");
+        const mesesList = state.meses.length > 0
+          ? state.meses
+          : [{ competencia: state.activeCompetencia }];
+
+        select.innerHTML = mesesList.map(m => {
+          const sel = m.competencia === state.activeCompetencia ? "selected" : "";
+          return `<option value="${escapeHTML(m.competencia)}" ${sel} class="bg-stone-900 text-white">${escapeHTML(formatCompetenciaPT(m.competencia))}</option>`;
+        }).join("");
+
+        // Chave PIX
+        const mesObj = state.meses.find(m => m.competencia === state.activeCompetencia);
+        const pix = (mesObj && mesObj.chave_pix) ? mesObj.chave_pix : DEFAULT_PIX;
+        document.getElementById("pixKeyDisplay").textContent = pix;
+
+        // Controles exclusivos Admin
+        const btnLogin = document.getElementById("btnAdminLogin");
+        const sessionBar = document.getElementById("adminSessionBar");
+        const btnNewMonth = document.getElementById("btnOpenNewMonth");
+        const btnAddPart = document.getElementById("btnOpenAddParticipant");
+        const btnEditCfg = document.getElementById("btnOpenEditConfig");
+        const actionsCol = document.getElementById("actionsColHeader");
+        const tableHint = document.getElementById("tableModeHint");
 
         if (state.isAdmin) {
-          btn.classList.remove("btn-admin-locked");
-          btn.classList.add("btn-admin-unlocked");
-          icon.textContent = "🔒";
-          label.textContent = "Bloquear Edição";
-          readOnlyBox.classList.add("hidden");
-          adminWrapper.classList.remove("hidden");
-          hint.textContent = "Modo Administrador ativo: altere pagamentos, ative/desative férias ou gerencie participantes.";
+          btnLogin.classList.add("hidden");
+          sessionBar.classList.remove("hidden");
+          sessionBar.classList.add("flex");
+          document.getElementById("adminUserEmailText").textContent = state.adminEmail || "Admin";
+
+          btnNewMonth.classList.remove("hidden");
+          btnNewMonth.classList.add("inline-flex");
+          btnAddPart.classList.remove("hidden");
+          btnAddPart.classList.add("inline-flex");
+          btnEditCfg.classList.remove("hidden");
+          actionsCol.classList.remove("hidden");
+          tableHint.textContent = "Modo Administrador ativo: marque pagamentos, ative férias ou gerencie participantes.";
         } else {
-          btn.classList.remove("btn-admin-unlocked");
-          btn.classList.add("btn-admin-locked");
-          icon.textContent = "🔓";
-          label.textContent = "Desbloquear Edição";
-          readOnlyBox.classList.remove("hidden");
-          adminWrapper.classList.add("hidden");
-          hint.textContent = "Modo consulta ativo. Desbloqueie a edição no topo para gerenciar pagamentos e férias.";
+          btnLogin.classList.remove("hidden");
+          sessionBar.classList.add("hidden");
+          sessionBar.classList.remove("flex");
+
+          btnNewMonth.classList.add("hidden");
+          btnNewMonth.classList.remove("inline-flex");
+          btnAddPart.classList.add("hidden");
+          btnAddPart.classList.remove("inline-flex");
+          btnEditCfg.classList.add("hidden");
+          actionsCol.classList.add("hidden");
+          tableHint.textContent = "Modo leitura pública. Faça login como Admin para registrar pagamentos ou ativar férias.";
         }
       }
 
-      function renderKPIs(filtered) {
-        const totalAll = state.participants.length;
-        const pagosAll = state.participants.filter(p => p.status === "PAGO").length;
-        const pendentesAll = state.participants.filter(p => p.status === "PENDENTE").length;
-        const feriasAll = state.participants.filter(p => p.status === "FERIAS").length;
-        const ativosAll = totalAll - feriasAll;
-
-        const arrecadado = state.participants.reduce((s, p) => s + (parseFloat(p.valor_pago) || 0), 0);
-        const metaGeral = computeDynamicGoal(state.participants);
-        const faltaArrecadar = Math.max(0, metaGeral - arrecadado);
-        const pctAtingido = metaGeral > 0 ? (arrecadado / metaGeral) * 100 : 0;
-
-        document.getElementById("headerActiveParticipants").textContent = ativosAll;
-        document.getElementById("headerTotalParticipants").textContent = totalAll;
-
-        document.getElementById("badgeCountAll").textContent = totalAll;
-        document.getElementById("badgeCountPaid").textContent = pagosAll;
-        document.getElementById("badgeCountPending").textContent = pendentesAll;
-        document.getElementById("badgeCountVacation").textContent = feriasAll;
-
-        document.getElementById("sidebarMetaGeralValor").textContent = formatBRL(metaGeral);
-        document.getElementById("sidebarMetaFormula").textContent = `${ativosAll} ${ativosAll === 1 ? "ativo" : "ativos"}`;
+      function renderKPIs() {
+        const { pagos, pendentes, ferias, ativosCount, arrecadado, metaGeral, falta, progressoPct } = calculateMetrics();
 
         document.getElementById("kpiArrecadado").textContent = formatBRL(arrecadado);
-        document.getElementById("kpiPctAtingido").textContent = formatPct(pctAtingido);
-        document.getElementById("kpiCountPagos").textContent = pagosAll;
+        document.getElementById("kpiPagosSub").textContent = pagos.length;
 
         document.getElementById("kpiMetaGeral").textContent = formatBRL(metaGeral);
-        document.getElementById("kpiProgressBar").style.width = `${Math.min(100, pctAtingido)}%`;
-        document.getElementById("kpiMetaDetalhe").textContent = `${ativosAll} ${ativosAll === 1 ? "participante ativo" : "participantes ativos"}`;
+        document.getElementById("kpiMetaFormula").textContent = `${ativosCount} ${ativosCount === 1 ? "ativo" : "ativos"} · ${ferias.length} em férias (isentos)`;
 
-        document.getElementById("kpiFaltaArrecadar").textContent = formatBRL(faltaArrecadar);
-        document.getElementById("kpiCountPendentes").textContent = pendentesAll;
-        document.getElementById("kpiCountFerias").textContent = feriasAll;
+        document.getElementById("kpiFaltaArrecadar").textContent = formatBRL(falta);
+        document.getElementById("kpiPendentesSub").textContent = pendentes.length;
 
-        document.getElementById("kpiStatusResumo").textContent = `${pagosAll} Pagos · ${pendentesAll} Pend. · ${feriasAll} Férias`;
-        document.getElementById("kpiTotalCadastrados").textContent = totalAll;
-        document.getElementById("kpiExibindoFiltro").textContent = `Exibindo ${filtered.length}`;
+        document.getElementById("kpiProgressoPct").textContent = `${progressoPct.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+        document.getElementById("kpiProgressBar").style.width = `${Math.min(100, progressoPct)}%`;
+
+        document.getElementById("countPaidBadge").textContent = pagos.length;
+        document.getElementById("countPendingBadge").textContent = pendentes.length;
+        document.getElementById("countVacationBadge").textContent = ferias.length;
       }
 
-      function renderTable(filtered) {
+      function renderTable() {
         const tbody = document.getElementById("participantsTableBody");
-        const tfoot = document.getElementById("participantsTableFoot");
+        const filtered = state.participants.filter(p =>
+          state.statusFilter === "TODOS" || p.status === state.statusFilter
+        );
 
-        if (!filtered.length) {
+        const colSpan = state.isAdmin ? 5 : 4;
+
+        if (filtered.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="7" class="text-center" style="padding: 28px; color: var(--text-muted);">
-                Nenhum participante encontrado com os filtros atuais.
+              <td colspan="${colSpan}" class="px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                ${state.participants.length === 0
+                  ? "Nenhum participante registrado para esta competência."
+                  : "Nenhum participante encontrado com o filtro selecionado."}
               </td>
             </tr>
           `;
-          tfoot.innerHTML = "";
           return;
         }
 
-        tbody.innerHTML = filtered.map((p, i) => {
-          const isVacation = p.status === "FERIAS";
+        tbody.innerHTML = filtered.map(p => {
           const isPaid = p.status === "PAGO";
-          const quotaBase = parseFloat(p.valor_devido) || 0;
-          const dueEffective = isVacation ? 0 : quotaBase;
-          const paidVal = parseFloat(p.valor_pago) || 0;
-          const falta = isVacation ? 0 : Math.max(0, dueEffective - paidVal);
+          const isVacation = p.status === "FERIAS";
+          const baseQuota = parseFloat(p.valor_devido) || 0;
+          const displayQuota = isVacation ? 0 : baseQuota;
           const safeName = escapeHTML(p.nome);
 
-          const avatarBg = isVacation
-            ? "background: var(--accent-sky-bg); color: var(--accent-sky);"
-            : (isPaid
-              ? "background: var(--accent-teal-bg); color: var(--accent-teal);"
-              : "background: var(--accent-rose-bg); color: var(--accent-rose);");
-
-          let badgeHtml = `<span class="status-pill pill-pending">⏳ PENDENTE</span>`;
-          if (isVacation) {
-            badgeHtml = `<span class="status-pill pill-vacation">🏖️ FÉRIAS</span>`;
-          } else if (isPaid) {
-            badgeHtml = `<span class="status-pill pill-paid">✅ PAGO</span>`;
+          let statusBadge = `<span class="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-xs font-extrabold text-rose-600 dark:text-rose-400">⏳ Pendente</span>`;
+          if (isPaid) {
+            statusBadge = `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">✅ Pago</span>`;
+          } else if (isVacation) {
+            statusBadge = `<span class="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">🏖️ Férias</span>`;
           }
 
-          const payBtnClass = isPaid ? "btn btn-amber-outline btn-sm" : "btn btn-teal btn-sm";
-          const payBtnLabel = isPaid ? "⏳ Pendente" : "✅ Pago";
-          const payDisabledAttr = (!state.isAdmin || isVacation) ? "disabled" : "";
+          const dateLabel = isPaid ? formatDateBR(p.atualizado_em || p.criado_em) : "—";
 
-          const vacBtnClass = isVacation ? "btn btn-cyan-solid btn-sm" : "btn btn-cyan-outline btn-sm";
-          const vacBtnLabel = isVacation ? "↩️ Voltar" : "🏖️ Férias";
-          const vacDisabledAttr = !state.isAdmin ? "disabled" : "";
-          const remDisabledAttr = !state.isAdmin ? "disabled" : "";
+          const avatarStyle = isVacation
+            ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
+            : (isPaid
+              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+              : "bg-rose-500/15 text-rose-700 dark:text-rose-300");
 
-          return `
-            <tr>
-              <td style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">${String(i + 1).padStart(2, "0")}</td>
-              <td>
-                <div style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
-                  <span class="avatar-circle" style="${avatarBg}">${safeName.charAt(0).toUpperCase()}</span>
-                  <span>${safeName}</span>
-                </div>
-              </td>
-              <td class="text-right" style="font-weight: 700; color: ${isVacation ? "var(--text-muted)" : "var(--text-primary)"};">
-                ${formatBRL(dueEffective)}
-              </td>
-              <td class="text-right" style="font-weight: 800; color: ${isPaid ? "var(--accent-teal)" : "var(--text-muted)"};">
-                ${formatBRL(paidVal)}
-              </td>
-              <td class="text-right" style="font-weight: 800; color: ${falta > 0 ? "var(--accent-rose)" : "var(--text-muted)"};">
-                ${formatBRL(falta)}
-              </td>
-              <td class="text-center">${badgeHtml}</td>
-              <td class="text-center">
-                <div class="actions-cell">
-                  <button type="button" data-action="toggle-paid" data-id="${p.id}" class="${payBtnClass}" ${payDisabledAttr}>
-                    ${payBtnLabel}
+          let adminActionsCell = "";
+          if (state.isAdmin) {
+            const payBtnClass = isPaid
+              ? "border border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300"
+              : "bg-emerald-600 text-white hover:bg-emerald-500";
+            const payBtnText = isPaid ? "↩️ Desfazer Pago" : "✅ Marcar Pago";
+            const payDisabled = isVacation ? "disabled opacity-40 cursor-not-allowed" : "";
+
+            const vacBtnClass = isVacation
+              ? "bg-cyan-600 text-white hover:bg-cyan-500"
+              : "border border-cyan-500/40 bg-cyan-500/15 text-cyan-700 hover:bg-cyan-500/25 dark:text-cyan-300";
+            const vacBtnText = isVacation ? "↩️ Voltar" : "🏖️ Férias";
+
+            adminActionsCell = `
+              <td class="px-5 py-3.5 text-center">
+                <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    data-action="toggle-pay"
+                    data-id="${p.id}"
+                    ${isVacation ? "disabled" : ""}
+                    class="rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${payBtnClass} ${payDisabled}"
+                  >
+                    ${payBtnText}
                   </button>
-                  <button type="button" data-action="toggle-vacation" data-id="${p.id}" class="${vacBtnClass}" ${vacDisabledAttr}>
-                    ${vacBtnLabel}
+                  <button
+                    type="button"
+                    data-action="toggle-vacation"
+                    data-id="${p.id}"
+                    class="rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${vacBtnClass}"
+                  >
+                    ${vacBtnText}
                   </button>
-                  <button type="button" data-action="remove" data-id="${p.id}" class="btn btn-rose-outline btn-sm" ${remDisabledAttr} title="Retirar participante">
+                  <button
+                    type="button"
+                    data-action="remove"
+                    data-id="${p.id}"
+                    title="Remover participante"
+                    class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-600 hover:text-white dark:text-rose-400 transition"
+                  >
                     🗑️
                   </button>
                 </div>
               </td>
+            `;
+          }
+
+          return `
+            <tr class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/30">
+              <td class="px-5 py-3.5 font-bold text-slate-900 dark:text-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${avatarStyle}">
+                    ${safeName.charAt(0).toUpperCase()}
+                  </span>
+                  <span>${safeName}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-right font-extrabold ${isVacation ? "text-slate-400 line-through" : "text-slate-900 dark:text-slate-100"}">
+                ${formatBRL(displayQuota)}
+              </td>
+              <td class="px-4 py-3.5 text-center">${statusBadge}</td>
+              <td class="px-4 py-3.5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">${dateLabel}</td>
+              ${adminActionsCell}
             </tr>
           `;
         }).join("");
-
-        const sumDue = filtered.reduce((s, p) => s + (p.status === "FERIAS" ? 0 : (parseFloat(p.valor_devido) || 0)), 0);
-        const sumPaid = filtered.reduce((s, p) => s + (parseFloat(p.valor_pago) || 0), 0);
-        const sumFalta = Math.max(0, sumDue - sumPaid);
-
-        tfoot.innerHTML = `
-          <tr>
-            <td colspan="2">TOTAL (${filtered.length})</td>
-            <td class="text-right">${formatBRL(sumDue)}</td>
-            <td class="text-right" style="color: var(--accent-teal);">${formatBRL(sumPaid)}</td>
-            <td class="text-right" style="color: var(--accent-rose);">${formatBRL(sumFalta)}</td>
-            <td colspan="2"></td>
-          </tr>
-        `;
       }
 
-      function renderCharts() {
+      function renderChart() {
         if (typeof Chart === "undefined") return;
+        const canvas = document.getElementById("financeChart");
+        if (!canvas) return;
 
-        const textColor = currentTheme === "dark" ? "#cbd5e1" : "#334155";
-        const gridColor = currentTheme === "dark" ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.1)";
+        const { arrecadado, falta, ferias } = calculateMetrics();
+        const isentoFerias = ferias.reduce((sum, p) => sum + (parseFloat(p.valor_devido) || 0), 0);
+        const isDark = document.documentElement.classList.contains("dark");
+        const labelColor = isDark ? "#cbd5e1" : "#334155";
 
-        const sumPaid = state.participants
-          .filter(p => p.status === "PAGO")
-          .reduce((s, p) => s + (parseFloat(p.valor_pago) || 0), 0);
-        const sumPending = state.participants
-          .filter(p => p.status === "PENDENTE")
-          .reduce((s, p) => s + Math.max(0, (parseFloat(p.valor_devido) || 0) - (parseFloat(p.valor_pago) || 0)), 0);
-        const sumVacationExempt = state.participants
-          .filter(p => p.status === "FERIAS")
-          .reduce((s, p) => s + (parseFloat(p.valor_devido) || 0), 0);
+        if (chartInstance) {
+          chartInstance.destroy();
+        }
 
-        const statusCtx = document.getElementById("statusBreakdownChart").getContext("2d");
-        if (statusChartInstance) statusChartInstance.destroy();
-        statusChartInstance = new Chart(statusCtx, {
+        chartInstance = new Chart(canvas.getContext("2d"), {
           type: "doughnut",
           data: {
-            labels: ["Pago (R$)", "Pendente (R$)", "Isento Férias (R$)"],
+            labels: ["Arrecadado (R$)", "Falta Arrecadar (R$)", "Isento Férias (R$)"],
             datasets: [{
-              data: [sumPaid, sumPending, sumVacationExempt],
-              backgroundColor: ["#0d9488", "#e11d48", "#06b6d4"],
-              borderWidth: 0
+              data: [arrecadado, falta, isentoFerias],
+              backgroundColor: ["#10b981", "#f43f5e", "#06b6d4"],
+              borderColor: isDark ? "#1e293b" : "#ffffff",
+              borderWidth: 3,
+              hoverOffset: 6
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            cutout: "65%",
             plugins: {
               legend: {
-                position: "bottom",
-                labels: { color: textColor, font: { family: "Inter", size: 12, weight: "600" } }
-              }
-            }
-          }
-        });
-
-        const sortedMeses = [...state.meses].sort((a, b) => a.competencia.localeCompare(b.competencia));
-        const labelsMeses = sortedMeses.map(m => formatYearMonthPT(m.competencia));
-        const paidSeries = sortedMeses.map(m =>
-          state.allParticipants
-            .filter(p => p.competencia === m.competencia)
-            .reduce((s, p) => s + (parseFloat(p.valor_pago) || 0), 0)
-        );
-        const goalSeries = sortedMeses.map(m =>
-          computeDynamicGoal(state.allParticipants.filter(p => p.competencia === m.competencia))
-        );
-
-        const historyCtx = document.getElementById("monthlyHistoryChart").getContext("2d");
-        if (historyChartInstance) historyChartInstance.destroy();
-        historyChartInstance = new Chart(historyCtx, {
-          type: "bar",
-          data: {
-            labels: labelsMeses.length ? labelsMeses : [formatYearMonthPT(state.activeCompetencia)],
-            datasets: [
-              {
-                label: "Arrecadado (R$)",
-                data: paidSeries.length ? paidSeries : [sumPaid],
-                backgroundColor: "#0d9488",
-                borderRadius: 6
+                position: "right",
+                labels: {
+                  color: labelColor,
+                  padding: 16,
+                  font: { family: "Inter", size: 12, weight: "600" }
+                }
               },
-              {
-                label: "Meta Geral (R$)",
-                data: goalSeries.length ? goalSeries : [computeDynamicGoal(state.participants)],
-                backgroundColor: "#f59e0b",
-                borderRadius: 6
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { ticks: { color: textColor }, grid: { display: false } },
-              y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
-            },
-            plugins: {
-              legend: {
-                position: "bottom",
-                labels: { color: textColor, font: { family: "Inter", size: 12, weight: "600" } }
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) {
+                    return ` ${ctx.label}: ${formatBRL(ctx.parsed)}`;
+                  }
+                }
               }
             }
           }
@@ -2266,193 +1408,259 @@
       }
 
       function renderAll() {
-        const mesObj = state.meses.find(m => m.competencia === state.activeCompetencia);
-        const pix = (mesObj && mesObj.chave_pix) ? mesObj.chave_pix : DEFAULT_PIX;
-        const mesLabel = formatYearMonthPT(state.activeCompetencia);
-
-        document.getElementById("headerMonthTitle").textContent = mesLabel;
-        document.getElementById("tableMonthLabel").textContent = mesLabel;
-        document.getElementById("footerMonthLabel").textContent = mesLabel;
-        document.getElementById("pixKeyDisplay").textContent = pix;
-        document.getElementById("footerPixLabel").textContent = pix;
-
-        const pixInput = document.getElementById("adminPixInput");
-        if (document.activeElement !== pixInput) {
-          pixInput.value = pix;
+        try {
+          renderHeaderAndControls();
+          renderKPIs();
+          renderTable();
+          renderChart();
+        } catch (err) {
+          console.error("Erro durante renderAll:", err);
         }
-
-        updateAdminControlsUI();
-        const filtered = getFilteredList();
-        renderKPIs(filtered);
-        renderTable(filtered);
-        renderCharts();
       }
 
       // =======================================================================
-      // 9. MODAIS & EVENTOS
+      // 8. CONTROLE DE MODAIS & EVENTOS
       // =======================================================================
-      function openPinModal() {
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinErrorMsg").classList.add("hidden");
-        document.getElementById("pinModal").classList.remove("hidden");
-        setTimeout(() => document.getElementById("pinInput").focus(), 50);
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove("hidden");
+          el.classList.add("flex");
+        }
       }
 
-      function bindEvents() {
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      }
+
+      function bindUIEvents() {
+        // Alternar Tema Claro / Escuro
         document.getElementById("btnToggleTheme").addEventListener("click", () => {
-          applyTheme(currentTheme === "dark" ? "light" : "dark");
-          renderCharts();
+          const isCurrentlyDark = document.documentElement.classList.contains("dark");
+          applyTheme(isCurrentlyDark ? "light" : "dark");
+          renderChart();
         });
 
+        // Copiar Chave PIX
         document.getElementById("btnCopyPix").addEventListener("click", () => {
           const mesObj = state.meses.find(m => m.competencia === state.activeCompetencia);
           const pix = (mesObj && mesObj.chave_pix) ? mesObj.chave_pix : DEFAULT_PIX;
           copyToClipboard(pix, `Chave PIX (${pix}) copiada!`);
-          const txt = document.getElementById("btnCopyPixText");
-          txt.textContent = "Copiado!";
-          setTimeout(() => { txt.textContent = "Copiar PIX"; }, 1800);
         });
 
+        // Copiar Mensagem WhatsApp (Ação direta sem prévia na tela)
         document.getElementById("btnCopyWhatsApp").addEventListener("click", () => {
-          const message = buildWhatsAppText();
-          copyToClipboard(message, "Mensagem do WhatsApp copiada!");
+          const text = buildWhatsAppSummary();
+          copyToClipboard(text, "Mensagem copiada para o WhatsApp!");
         });
 
-        document.getElementById("btnToggleAdmin").addEventListener("click", () => {
-          if (state.isAdmin) {
-            state.isAdmin = false;
-            renderAll();
-            showToast("Modo consulta ativado.", "🔒");
-          } else {
-            openPinModal();
-          }
+        // Abrir Modal Login Admin
+        document.getElementById("btnAdminLogin").addEventListener("click", () => {
+          document.getElementById("loginErrorBox").classList.add("hidden");
+          document.getElementById("adminPasswordInput").value = "";
+          openModal("loginModal");
+          setTimeout(() => document.getElementById("adminEmailInput").focus(), 60);
         });
 
-        document.getElementById("cancelPinBtn").addEventListener("click", () => {
-          document.getElementById("pinModal").classList.add("hidden");
-        });
+        document.getElementById("closeLoginModalBtn").addEventListener("click", () => closeModal("loginModal"));
+        document.getElementById("cancelLoginBtn").addEventListener("click", () => closeModal("loginModal"));
 
-        document.getElementById("pinForm").addEventListener("submit", (e) => {
+        // Submeter Login Supabase Auth
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
           e.preventDefault();
-          const val = document.getElementById("pinInput").value.trim();
-          if (val === ADMIN_PIN) {
-            state.isAdmin = true;
-            document.getElementById("pinModal").classList.add("hidden");
-            renderAll();
-            showToast("Modo Administrador desbloqueado!", "🔓");
-          } else {
-            document.getElementById("pinErrorMsg").classList.remove("hidden");
+          if (!supabaseClient) return;
+
+          const email = document.getElementById("adminEmailInput").value.trim();
+          const password = document.getElementById("adminPasswordInput").value;
+          const errorBox = document.getElementById("loginErrorBox");
+          const submitBtn = document.getElementById("submitLoginBtn");
+
+          errorBox.classList.add("hidden");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Entrando...";
+
+          try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error || !data || !data.user) {
+              errorBox.textContent = "E-mail ou senha inválidos. Verifique suas credenciais.";
+              errorBox.classList.remove("hidden");
+            } else {
+              state.isAdmin = true;
+              state.adminEmail = data.user.email || email;
+              closeModal("loginModal");
+              showToast(`Bem-vindo, ${state.adminEmail}!`, "🔓");
+              await ensureMonthExistsForAdmin(state.activeCompetencia || getCurrentYearMonth(), DEFAULT_QUOTA, false);
+            }
+          } catch (err) {
+            errorBox.textContent = "Falha de conexão ao autenticar.";
+            errorBox.classList.remove("hidden");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Entrar";
           }
         });
 
+        // Logout Admin
+        document.getElementById("btnAdminLogout").addEventListener("click", async () => {
+          if (supabaseClient) {
+            await supabaseClient.auth.signOut();
+          }
+          state.isAdmin = false;
+          state.adminEmail = "";
+          state.connectionMode = "PUBLIC";
+          renderAll();
+          showToast("Sessão encerrada. Modo leitura ativo.", "🔒");
+        });
+
+        // Troca de mês no dropdown Histórico Mensal
         document.getElementById("monthHistorySelect").addEventListener("change", async (e) => {
-          const comp = e.target.value;
-          if (!comp) return;
-          if (state.usingFallback) {
-            activateFallback(state.fallbackReason, comp);
-          } else {
-            await refreshFromSupabase(comp);
-          }
+          const selectedComp = e.target.value;
+          if (!selectedComp) return;
+          await loadDashboardData(selectedComp);
         });
 
+        // Botão Retry Banner
+        document.getElementById("btnRetryConnection").addEventListener("click", async () => {
+          await loadDashboardData(state.activeCompetencia);
+        });
+
+        // Filtro de Status na Tabela
+        document.getElementById("statusFilterSelect").addEventListener("change", (e) => {
+          state.statusFilter = e.target.value;
+          renderTable();
+        });
+
+        // Modal + Novo Mês
         document.getElementById("btnOpenNewMonth").addEventListener("click", () => {
-          if (!requireAdmin()) return;
-          document.getElementById("modalCurrentCompLabel").textContent = formatYearMonthPT(state.activeCompetencia);
-          document.getElementById("newCompetenciaInput").value = getNextYearMonth(state.activeCompetencia);
-          document.getElementById("newMonthModal").classList.remove("hidden");
+          if (!state.isAdmin) return;
+          document.getElementById("currentMonthModalLabel").textContent = formatCompetenciaPT(state.activeCompetencia);
+          document.getElementById("newMonthInput").value = getNextYearMonth(state.activeCompetencia);
+          openModal("newMonthModal");
         });
 
-        document.getElementById("cancelNewMonthBtn").addEventListener("click", () => {
-          document.getElementById("newMonthModal").classList.add("hidden");
+        document.getElementById("cancelNewMonthBtn").addEventListener("click", () => closeModal("newMonthModal"));
+
+        document.getElementById("newMonthForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!state.isAdmin) return;
+          const newComp = document.getElementById("newMonthInput").value;
+          const quota = parseFloat(document.getElementById("newMonthQuotaInput").value) || DEFAULT_QUOTA;
+          const keepVacation = document.getElementById("keepVacationCheck").checked;
+          if (!newComp) return;
+
+          closeModal("newMonthModal");
+          await ensureMonthExistsForAdmin(newComp, quota, keepVacation);
+          showToast(`Competência ${formatCompetenciaPT(newComp)} pronta!`, "🗓️");
         });
 
-        document.getElementById("confirmNewMonthBtn").addEventListener("click", async () => {
-          const comp = document.getElementById("newCompetenciaInput").value;
-          const keepVac = document.getElementById("keepVacationCheckbox").checked;
-          await handleCreateNewMonth(comp, keepVac);
+        // Modal + Adicionar Participante
+        document.getElementById("btnOpenAddParticipant").addEventListener("click", () => {
+          if (!state.isAdmin) return;
+          document.getElementById("addPartMonthLabel").textContent = formatCompetenciaPT(state.activeCompetencia);
+          document.getElementById("partNameInput").value = "";
+          document.getElementById("partQuotaInput").value = DEFAULT_QUOTA;
+          document.getElementById("partStatusSelect").value = "PENDENTE";
+          openModal("addParticipantModal");
+          setTimeout(() => document.getElementById("partNameInput").focus(), 60);
         });
 
-        document.getElementById("statusSlicerGroup").addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-status]");
-          if (!btn) return;
-          state.statusFilter = btn.dataset.status;
-          document.querySelectorAll("#statusSlicerGroup .slicer-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.status === state.statusFilter);
-          });
-          renderAll();
-        });
-
-        document.getElementById("btnResetFilters").addEventListener("click", () => {
-          state.statusFilter = "TODOS";
-          state.searchQuery = "";
-          document.getElementById("searchInput").value = "";
-          document.querySelectorAll("#statusSlicerGroup .slicer-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.status === "TODOS");
-          });
-          renderAll();
-        });
-
-        document.getElementById("searchInput").addEventListener("input", (e) => {
-          state.searchQuery = e.target.value;
-          renderAll();
-        });
-
-        document.getElementById("btnSavePix").addEventListener("click", async () => {
-          await handleSavePix(document.getElementById("adminPixInput").value);
-        });
+        document.getElementById("cancelAddPartBtn").addEventListener("click", () => closeModal("addParticipantModal"));
 
         document.getElementById("addParticipantForm").addEventListener("submit", async (e) => {
           e.preventDefault();
-          const nameEl = document.getElementById("newParticipantName");
-          const valEl = document.getElementById("newParticipantValue");
-          const statusEl = document.getElementById("newParticipantStatus");
-          const nome = nameEl.value.trim();
-          const cota = Math.max(0, parseFloat(valEl.value) || 0);
+          if (!state.isAdmin) return;
+          const nome = document.getElementById("partNameInput").value.trim();
+          const cota = Math.max(0, parseFloat(document.getElementById("partQuotaInput").value) || 0);
+          const status = document.getElementById("partStatusSelect").value;
           if (!nome) return;
-          await handleAddParticipant(nome, cota, statusEl.value);
-          nameEl.value = "";
-          valEl.value = DEFAULT_QUOTA;
-          statusEl.value = "PENDENTE";
+          closeModal("addParticipantModal");
+          await addParticipant(nome, cota, status);
         });
 
+        // Modal Editar PIX / Cota
+        document.getElementById("btnOpenEditConfig").addEventListener("click", () => {
+          if (!state.isAdmin) return;
+          const mesObj = state.meses.find(m => m.competencia === state.activeCompetencia);
+          document.getElementById("configPixInput").value = (mesObj && mesObj.chave_pix) ? mesObj.chave_pix : DEFAULT_PIX;
+          document.getElementById("configBatchQuotaInput").value = "";
+          openModal("editConfigModal");
+        });
+
+        document.getElementById("cancelConfigBtn").addEventListener("click", () => closeModal("editConfigModal"));
+
+        document.getElementById("editConfigForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const newPix = document.getElementById("configPixInput").value;
+          const batchQuota = document.getElementById("configBatchQuotaInput").value;
+          await saveMonthConfig(newPix, batchQuota);
+        });
+
+        // Ações na Tabela (Delegação de Eventos)
         document.getElementById("participantsTableBody").addEventListener("click", async (e) => {
           const btn = e.target.closest("[data-action]");
           if (!btn || btn.disabled) return;
-          const id = btn.dataset.id;
           const action = btn.dataset.action;
+          const id = btn.dataset.id;
 
-          if (action === "toggle-paid") {
-            await handleTogglePaid(id);
+          if (action === "toggle-pay") {
+            await togglePaymentStatus(id);
           } else if (action === "toggle-vacation") {
-            await handleToggleVacation(id);
+            await toggleVacationStatus(id);
           } else if (action === "remove") {
-            if (!requireAdmin()) return;
+            if (!state.isAdmin) return;
             const person = state.participants.find(p => String(p.id) === String(id));
             if (!person) return;
             pendingRemoveId = id;
-            document.getElementById("removeModalName").textContent = person.nome;
-            document.getElementById("removeModal").classList.remove("hidden");
+            document.getElementById("removeTargetName").textContent = person.nome;
+            openModal("removeConfirmModal");
           }
         });
 
         document.getElementById("cancelRemoveBtn").addEventListener("click", () => {
           pendingRemoveId = null;
-          document.getElementById("removeModal").classList.add("hidden");
+          closeModal("removeConfirmModal");
         });
 
-        document.getElementById("confirmRemoveBtn").addEventListener("click", handleConfirmRemove);
-
-        document.getElementById("btnRetrySupabase").addEventListener("click", async () => {
-          await bootstrapData(state.activeCompetencia);
-        });
+        document.getElementById("confirmRemoveBtn").addEventListener("click", removeParticipantConfirmed);
       }
 
       // =======================================================================
-      // 10. INICIALIZAÇÃO
+      // 9. BOOTSTRAP PRINCIPAL (BLINDADO CONTRA TELA BRANCA)
       // =======================================================================
       document.addEventListener("DOMContentLoaded", async () => {
-        bindEvents();
-        await bootstrapData();
+        try {
+          bindUIEvents();
+          // Renderiza imediatamente o layout base antes mesmo da resposta do Supabase
+          renderAll();
+
+          initSupabaseClient();
+          await checkCurrentSession();
+          await loadDashboardData(state.activeCompetencia);
+          subscribeRealtime();
+
+          if (supabaseClient) {
+            supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+              const user = session ? session.user : null;
+              const wasAdmin = state.isAdmin;
+              state.isAdmin = Boolean(user);
+              state.adminEmail = user ? (user.email || "") : "";
+              if (!wasAdmin && state.isAdmin) {
+                await ensureMonthExistsForAdmin(state.activeCompetencia || getCurrentYearMonth(), DEFAULT_QUOTA, false);
+              } else {
+                renderAll();
+              }
+            });
+          }
+        } catch (fatalErr) {
+          console.error("Erro capturado na inicialização:", fatalErr);
+          state.connectionMode = "OFFLINE";
+          state.alertMessage = "Erro ao inicializar serviços externos, exibindo painel local.";
+          renderAll();
+        }
       });
     })();
   </script>
