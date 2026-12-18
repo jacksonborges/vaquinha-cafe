@@ -188,6 +188,31 @@
     </div>
   </div>
 
+  <!-- Modal: Administradores (só proprietário) -->
+  <div id="adminsModal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="adminsModalTitle">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="adminsModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">👑 Administradores</h2>
+          <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Quem pode gerenciar a vaquinha</p>
+        </div>
+        <button type="button" id="closeAdminsModalBtn" aria-label="Fechar administradores" class="shrink-0 rounded-xl bg-rose-600 px-3.5 py-2.5 text-sm font-extrabold text-white hover:bg-rose-500">✕ Sair</button>
+      </div>
+
+      <form id="addAdminForm" class="mt-5">
+        <label for="newAdminEmailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Adicionar novo admin</label>
+        <input type="email" id="newAdminEmailInput" required autocomplete="off" inputmode="email" placeholder="e-mail da pessoa" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
+        <button type="submit" id="btnAddAdmin" class="mt-2.5 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-stone-950 hover:bg-amber-400 active:scale-[0.99] transition">Adicionar administrador</button>
+        <p class="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">A pessoa precisa ter usuário no Supabase Auth (Authentication → Users) e entra com o e-mail e a senha dela. Se o e-mail não estiver nesta lista, ela vê a vaquinha só em modo leitura.</p>
+      </form>
+
+      <h3 class="mt-6 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quem já é admin</h3>
+      <div id="adminsList" class="mt-2.5 grid gap-2"></div>
+
+      <p class="mt-4 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-3 text-xs leading-relaxed text-cyan-800 dark:text-cyan-200">Admin pode marcar pagamentos, férias, criar mês e editar PIX/cota. Só o proprietário adiciona ou remove administradores.</p>
+    </div>
+  </div>
+
   <!-- Cabeçalho -->
   <header id="inicio" class="sticky top-0 z-30 border-b border-stone-800 bg-stone-950 text-white shadow-lg" style="padding-top: env(safe-area-inset-top)">
     <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
@@ -216,8 +241,10 @@
           <span id="themeIcon">☀️</span><span id="themeLabel">Tema Claro</span>
         </button>
         <button type="button" id="btnAdminLogin" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2.5 text-xs font-extrabold text-amber-300 hover:bg-amber-500/25 active:scale-95 transition"><span>🔐 Entrar como Admin</span></button>
+        <button type="button" id="btnOpenAdmins" class="hidden items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/20 px-3.5 py-2.5 text-xs font-extrabold text-amber-200 hover:bg-amber-500/30 active:scale-95 transition">👑 Administradores</button>
         <div id="adminSessionBar" class="hidden items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5">
           <span id="adminUserEmailText" class="max-w-[150px] truncate text-xs font-bold text-emerald-300">admin</span>
+          <span id="adminRoleBadge" class="hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-extrabold"></span>
           <button type="button" id="btnAdminLogout" class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-500 active:scale-95 transition">🚪 Sair</button>
         </div>
       </div>
@@ -388,11 +415,14 @@
 
       const state = {
         meses: [], activeCompetencia: getCurrentYearMonth(), participants: [],
-        isAdmin: false, adminEmail: "", statusFilter: "TODOS", search: "",
+        isAdmin: false, adminEmail: "", authEmail: "", isOwner: false, adminRole: "",
+        admins: [], adminsSqlMissing: false, roleChecked: false,
+        statusFilter: "TODOS", search: "",
         connectionMode: "CONNECTING", alertMessage: "", fromSnapshot: false
       };
       let supabaseClient = null, chartInstance = null, realtimeChannel = null;
       let pendingRemoveId = null, toastTimeout = null, reloadTimer = null;
+      let adminsChannel = null, adminsReloadTimer = null, pendingRemoveAdminEmail = null, sessionApplyPromise = null, sessionApplyEmail = null;
 
       // ===== Utilidades =====
       function getCurrentYearMonth(){ const n=new Date(); return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"); }
@@ -403,6 +433,14 @@
       function formatDateBR(s){ if(!s) return "—"; const d=new Date(s); return isNaN(d.getTime())?"—":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"}); }
       function escapeHTML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
       function normalizeText(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+      function normalizeEmail(s){ return String(s||"").trim().toLowerCase(); }
+      function roleLabel(){ return state.isOwner?"Proprietário":(state.isAdmin?"Admin":"Sem permissão"); }
+      function authAlert(){
+        if(!state.authEmail) return "";
+        if(state.adminsSqlMissing) return "Falta rodar o SQL de administradores no Supabase (supabase-admins.sql). Até lá, você está em modo leitura.";
+        if(!state.isAdmin) return "Você entrou, mas seu e-mail não está na lista de administradores. Modo leitura ativo — peça ao proprietário para adicionar seu e-mail.";
+        return "";
+      }
       function showToast(message, icon){
         const toast=document.getElementById("toast");
         document.getElementById("toastMessage").textContent=message;
@@ -461,13 +499,49 @@
         try{ if(window.supabase && typeof window.supabase.createClient==="function") supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); }
         catch(err){ console.error("Erro ao instanciar Supabase:",err); supabaseClient=null; }
       }
+      // Papel vem da tabela vaquinha_admins (lista), nunca só de estar logado.
+      async function refreshAdminRole(){
+        state.isAdmin=false; state.isOwner=false; state.adminRole=""; state.admins=[];
+        if(!state.authEmail){ state.adminsSqlMissing=false; state.roleChecked=true; return; }
+        if(!supabaseClient){ state.roleChecked=true; return; }
+        try{
+          const res=await supabaseClient.from("vaquinha_admins").select("email,role,created_at")
+            .eq("email",state.authEmail).maybeSingle();
+          if(res.error) throw res.error;
+          state.adminsSqlMissing=false;
+          if(res.data){
+            state.adminRole=res.data.role||"admin";
+            state.isAdmin=true;
+            state.isOwner=state.adminRole==="owner";
+            const list=await supabaseClient.from("vaquinha_admins").select("email,role,created_at").order("created_at",{ascending:true});
+            if(!list.error&&Array.isArray(list.data)){
+              state.admins=list.data.slice().sort((a,b)=>(a.role==="owner"?0:1)-(b.role==="owner"?0:1));
+            }else state.admins=[res.data];
+          }
+        }catch(err){
+          console.warn("Não foi possível consultar administradores:",err);
+          state.adminsSqlMissing=true; state.isAdmin=false; state.isOwner=false; state.adminRole=""; state.admins=[];
+        }
+        state.roleChecked=true;
+      }
+      async function applySession(user){
+        const email=user?normalizeEmail(user.email):"";
+        if(sessionApplyPromise&&sessionApplyEmail===email) return sessionApplyPromise;
+        sessionApplyEmail=email;
+        sessionApplyPromise=(async()=>{
+          state.authEmail=email; state.adminEmail=email; state.roleChecked=false;
+          await refreshAdminRole();
+          if(state.connectionMode!=="OFFLINE") state.connectionMode=state.isAdmin?"ADMIN":"PUBLIC";
+        })();
+        try{ await sessionApplyPromise; }finally{ if(sessionApplyEmail===email){ sessionApplyPromise=null; sessionApplyEmail=null; } }
+      }
       async function checkCurrentSession(){
         if(!supabaseClient) return;
         try{
           const res=await supabaseClient.auth.getSession();
           const user=res && res.data && res.data.session ? res.data.session.user : null;
-          state.isAdmin=Boolean(user); state.adminEmail=user?(user.email||""):"";
-        }catch(err){ state.isAdmin=false; state.adminEmail=""; }
+          await applySession(user);
+        }catch(err){ state.authEmail=""; state.adminEmail=""; state.isAdmin=false; state.isOwner=false; state.adminRole=""; }
       }
       async function loadDashboardData(preferredCompetencia){
         if(!supabaseClient){
@@ -484,7 +558,7 @@
             state.activeCompetencia=getCurrentYearMonth();
             if(state.isAdmin){ await ensureMonthExistsForAdmin(state.activeCompetencia,DEFAULT_QUOTA,false); return; }
             state.participants=[]; state.connectionMode="PUBLIC"; state.fromSnapshot=false;
-            state.alertMessage="Aguardando inicialização do mês pelo administrador.";
+            state.alertMessage=authAlert()||"Aguardando inicialização do mês pelo administrador.";
             renderAll(); return;
           }
           let target=preferredCompetencia||state.activeCompetencia;
@@ -497,9 +571,9 @@
           state.participants=Array.isArray(partRes.data)?partRes.data:[];
           state.connectionMode=state.isAdmin?"ADMIN":"PUBLIC";
           state.fromSnapshot=false;
-          state.alertMessage=state.participants.length===0
+          state.alertMessage=authAlert()||(state.participants.length===0
             ? (state.isAdmin?"Nenhum participante cadastrado neste mês. Adicione acima.":"Aguardando inicialização dos participantes pelo administrador.")
-            : "";
+            : "");
           saveSnapshot();
           renderAll();
         }catch(err){
@@ -552,6 +626,21 @@
               if(!comp||comp===state.activeCompetencia) scheduleReload();
             }).subscribe();
         }catch(err){ console.warn("Realtime não pôde ser iniciado:",err); }
+        try{
+          if(adminsChannel) supabaseClient.removeChannel(adminsChannel);
+          adminsChannel=supabaseClient.channel("vaquinha-admins-realtime")
+            .on("postgres_changes",{event:"*",schema:"public",table:"vaquinha_admins"},()=>{
+              clearTimeout(adminsReloadTimer);
+              adminsReloadTimer=setTimeout(async()=>{
+                const wasAdmin=state.isAdmin;
+                await refreshAdminRole();
+                if(!state.isOwner) closeModal("adminsModal");
+                else renderAdminsList();
+                if(wasAdmin!==state.isAdmin) await loadDashboardData(state.activeCompetencia);
+                else renderAll();
+              },400);
+            }).subscribe();
+        }catch(err){ console.warn("Realtime de administradores não pôde ser iniciado:",err); }
       }
 
       // ===== Ações admin =====
@@ -616,6 +705,71 @@
         showToast("Configurações do mês atualizadas!","⚙️");
       }
 
+      // ===== Administradores (só proprietário mexe na lista) =====
+      function renderAdminsList(){
+        const box=document.getElementById("adminsList"); if(!box) return;
+        if(!state.admins.length){
+          box.innerHTML='<div class="rounded-xl border border-slate-200 px-4 py-5 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">Nenhum administrador carregado.</div>';
+          return;
+        }
+        box.innerHTML=state.admins.map(a=>{
+          const email=normalizeEmail(a.email);
+          const isOwnerRow=a.role==="owner";
+          const initial=escapeHTML(email.charAt(0).toUpperCase()||"?");
+          const badge=isOwnerRow
+            ? '<span class="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:text-amber-300">Proprietário</span>'
+            : '<span class="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">Admin</span>';
+          const confirming=pendingRemoveAdminEmail===email;
+          const removeBtn=(!isOwnerRow&&email!==state.authEmail)
+            ? '<button type="button" data-remove-admin="'+escapeHTML(email)+'" class="shrink-0 rounded-lg px-3 py-2 text-xs font-extrabold transition '+(confirming?"bg-rose-600 text-white hover:bg-rose-500":"border border-rose-500/30 bg-rose-500/10 text-rose-600 hover:bg-rose-600 hover:text-white dark:text-rose-400")+'">'+(confirming?"Confirmar?":"Remover")+"</button>"
+            : "";
+          return '<div class="flex w-full min-w-0 items-center justify-between gap-2.5 rounded-2xl border '+(isOwnerRow?"border-amber-500/40":"border-slate-200 dark:border-slate-700")+' px-3.5 py-3">'+
+            '<div class="flex flex-1 items-center gap-2.5 min-w-0"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold '+(isOwnerRow?"bg-amber-500/15 text-amber-700 dark:text-amber-300":"bg-emerald-500/15 text-emerald-700 dark:text-emerald-300")+'">'+initial+"</span>"+
+            '<span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-900 dark:text-white">'+escapeHTML(email)+"</span></div>"+
+            '<div class="flex shrink-0 items-center gap-1.5">'+badge+removeBtn+"</div></div>";
+        }).join("");
+      }
+      async function openAdminsModal(){
+        if(!state.isOwner) return;
+        pendingRemoveAdminEmail=null;
+        document.getElementById("newAdminEmailInput").value="";
+        renderAdminsList();
+        openModal("adminsModal");
+        await refreshAdminRole();
+        if(!state.isOwner){ closeModal("adminsModal"); renderAll(); return; }
+        renderAdminsList(); renderAll();
+      }
+      async function addAdmin(emailRaw){
+        if(!state.isOwner||!supabaseClient||!requireOnline()) return;
+        const email=normalizeEmail(emailRaw);
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast("Informe um e-mail válido.","⚠️"); return; }
+        if(state.admins.some(a=>normalizeEmail(a.email)===email)){ showToast("Esse e-mail já é administrador.","ℹ️"); return; }
+        const btn=document.getElementById("btnAddAdmin");
+        btn.disabled=true; btn.textContent="Adicionando...";
+        try{
+          const res=await supabaseClient.from("vaquinha_admins")
+            .insert([{email:email,role:"admin",created_by:state.authEmail}]);
+          if(res.error){
+            const dup=String(res.error.code||"")==="23505"||/duplicate|already exists/i.test(res.error.message||"");
+            showToast(dup?"Esse e-mail já é administrador.":"Não foi possível adicionar. Confira se o SQL de administradores foi rodado.","⚠️");
+            return;
+          }
+          document.getElementById("newAdminEmailInput").value="";
+          await refreshAdminRole(); renderAdminsList(); renderAll();
+          showToast("Administrador adicionado! A pessoa já pode entrar com o e-mail dela.","👑");
+        }finally{ btn.disabled=false; btn.textContent="Adicionar administrador"; }
+      }
+      async function removeAdmin(email){
+        if(!state.isOwner||!supabaseClient||!requireOnline()) return;
+        const target=state.admins.find(a=>normalizeEmail(a.email)===email);
+        if(!target||target.role==="owner"||email===state.authEmail){ pendingRemoveAdminEmail=null; renderAdminsList(); return; }
+        const res=await supabaseClient.from("vaquinha_admins").delete().eq("email",email);
+        pendingRemoveAdminEmail=null;
+        if(res.error){ showToast("Não foi possível remover o administrador.","⚠️"); renderAdminsList(); return; }
+        await refreshAdminRole(); renderAdminsList(); renderAll();
+        showToast("Administrador removido. Ele volta ao modo leitura.","🗑️");
+      }
+
       // ===== Cálculos e WhatsApp =====
       function calculateMetrics(){
         const list=state.participants;
@@ -677,16 +831,30 @@
         document.getElementById("pixKeyDisplay").textContent=currentPix();
 
         const show=(id,on,flex)=>{ const el=document.getElementById(id); el.classList.toggle("hidden",!on); if(flex) el.classList.toggle(flex,on); };
-        show("btnAdminLogin",!state.isAdmin);
-        show("adminSessionBar",state.isAdmin,"flex");
-        if(state.isAdmin) document.getElementById("adminUserEmailText").textContent=state.adminEmail||"Admin";
+        show("btnAdminLogin",!state.authEmail);
+        show("adminSessionBar",Boolean(state.authEmail),"flex");
+        show("btnOpenAdmins",state.isOwner,"inline-flex");
+        if(state.authEmail){
+          document.getElementById("adminUserEmailText").textContent=state.authEmail;
+          const roleBadge=document.getElementById("adminRoleBadge");
+          roleBadge.textContent=roleLabel();
+          roleBadge.className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-extrabold "+
+            (state.isOwner?"border-amber-400/50 bg-amber-400/20 text-amber-200"
+              :state.isAdmin?"border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
+              :"border-rose-400/40 bg-rose-400/15 text-rose-200");
+          const bar=document.getElementById("adminSessionBar");
+          bar.className="flex items-center gap-2 rounded-xl border px-3 py-1.5 "+
+            (state.isAdmin?"border-emerald-500/40 bg-emerald-500/15":"border-rose-500/40 bg-rose-500/15");
+        }
         show("btnOpenNewMonth",state.isAdmin,"inline-flex");
         show("btnOpenAddParticipant",state.isAdmin,"inline-flex");
         show("btnOpenEditConfig",state.isAdmin);
         show("actionsColHeader",state.isAdmin);
         document.getElementById("tableModeHint").textContent=state.isAdmin
-          ?"Modo Administrador ativo: marque pagamentos, ative férias ou gerencie participantes."
-          :"Modo leitura pública. Faça login como Admin para registrar pagamentos ou ativar férias.";
+          ?("Modo "+roleLabel()+" ativo: marque pagamentos, ative férias ou gerencie participantes.")
+          :state.authEmail
+            ?"Você está logado, mas sem permissão de administrador. Modo leitura ativo."
+            :"Modo leitura pública. Faça login como Admin para registrar pagamentos ou ativar férias.";
       }
       function renderKPIs(){
         const m=calculateMetrics();
@@ -842,9 +1010,15 @@
               errorBox.textContent="E-mail ou senha inválidos. Verifique suas credenciais.";
               errorBox.classList.remove("hidden");
             }else{
-              state.isAdmin=true; state.adminEmail=res.data.user.email||email;
-              closeModal("loginModal"); showToast("Bem-vindo, "+state.adminEmail+"!","🔓");
-              await ensureMonthExistsForAdmin(state.activeCompetencia||getCurrentYearMonth(),DEFAULT_QUOTA,false);
+              await applySession(res.data.user);
+              closeModal("loginModal");
+              if(state.isAdmin){
+                showToast("Bem-vindo! Você entrou como "+roleLabel()+".","🔓");
+                await ensureMonthExistsForAdmin(state.activeCompetencia||getCurrentYearMonth(),DEFAULT_QUOTA,false);
+              }else{
+                showToast(state.adminsSqlMissing?"Falta rodar o SQL de administradores no Supabase.":"Seu e-mail não está na lista de administradores. Modo leitura ativo.","⚠️");
+                await loadDashboardData(state.activeCompetencia);
+              }
             }
           }catch(err){ errorBox.textContent="Falha de conexão ao autenticar."; errorBox.classList.remove("hidden"); }
           finally{ submitBtn.disabled=false; submitBtn.textContent="Entrar"; }
@@ -852,8 +1026,27 @@
 
         document.getElementById("btnAdminLogout").addEventListener("click",async()=>{
           if(supabaseClient) await supabaseClient.auth.signOut();
-          state.isAdmin=false; state.adminEmail=""; state.connectionMode=navigator.onLine?"PUBLIC":"OFFLINE";
+          state.authEmail=""; state.adminEmail=""; state.isAdmin=false; state.isOwner=false;
+          state.adminRole=""; state.admins=[]; state.adminsSqlMissing=false; state.roleChecked=true;
+          state.connectionMode=navigator.onLine?"PUBLIC":"OFFLINE";
+          if(state.alertMessage&&state.alertMessage.indexOf("administrador")>-1) state.alertMessage="";
+          closeModal("adminsModal");
           renderAll(); showToast("Sessão encerrada. Modo leitura ativo.","🔒");
+        });
+        document.getElementById("btnOpenAdmins").addEventListener("click",openAdminsModal);
+        document.getElementById("closeAdminsModalBtn").addEventListener("click",()=>{
+          pendingRemoveAdminEmail=null; closeModal("adminsModal");
+        });
+        document.getElementById("addAdminForm").addEventListener("submit",async(e)=>{
+          e.preventDefault();
+          await addAdmin(document.getElementById("newAdminEmailInput").value);
+        });
+        document.getElementById("adminsList").addEventListener("click",async(e)=>{
+          const btn=e.target.closest("[data-remove-admin]");
+          if(!btn) return;
+          const email=btn.dataset.removeAdmin;
+          if(pendingRemoveAdminEmail!==email){ pendingRemoveAdminEmail=email; renderAdminsList(); return; }
+          await removeAdmin(email);
         });
         document.getElementById("monthHistorySelect").addEventListener("change",(e)=>{ if(e.target.value) loadDashboardData(e.target.value); });
         document.getElementById("btnRetryConnection").addEventListener("click",()=>loadDashboardData(state.activeCompetencia));
@@ -927,13 +1120,18 @@
 
         // Fechar modal com clique no fundo, botão data-close-modal e Esc
         document.querySelectorAll("[data-modal]").forEach(modal=>{
-          modal.addEventListener("click",(e)=>{ if(e.target===modal) closeModal(modal.id); });
+          modal.addEventListener("click",(e)=>{
+            if(e.target!==modal) return;
+            if(modal.id==="adminsModal") pendingRemoveAdminEmail=null;
+            closeModal(modal.id);
+          });
         });
         document.querySelectorAll("[data-close-modal]").forEach(btn=>{
           btn.addEventListener("click",()=>closeModal(btn.dataset.closeModal));
         });
         document.addEventListener("keydown",(e)=>{
           if(e.key!=="Escape") return;
+          pendingRemoveAdminEmail=null;
           document.querySelectorAll("[data-modal]").forEach(m=>{ if(!m.classList.contains("hidden")) closeModal(m.id); });
         });
 
@@ -950,7 +1148,9 @@
               setTimeout(()=>document.getElementById("monthHistorySelect").focus(),350);
             }
             else if(target==="admin"){
-              if(state.isAdmin){ document.getElementById("participantes").scrollIntoView({behavior:"smooth"}); showToast("Admin ativo: use os botões em cada participante.","🔓"); }
+              if(state.isOwner) openAdminsModal();
+              else if(state.isAdmin){ document.getElementById("participantes").scrollIntoView({behavior:"smooth"}); showToast("Admin ativo: use os botões em cada participante.","🔓"); }
+              else if(state.authEmail) showToast(state.adminsSqlMissing?"Falta rodar o SQL de administradores no Supabase.":"Você está logado, mas sem permissão de administrador.","⚠️");
               else openLogin();
             }
           });
@@ -1048,11 +1248,15 @@
           if(supabaseClient){
             supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
               const user=session?session.user:null;
+              const email=user?normalizeEmail(user.email):"";
+              if(email===state.authEmail&&state.roleChecked){ renderAll(); return; }
               const wasAdmin=state.isAdmin;
-              state.isAdmin=Boolean(user); state.adminEmail=user?(user.email||""):"";
+              await applySession(user);
               if(!wasAdmin&&state.isAdmin&&navigator.onLine){
                 await ensureMonthExistsForAdmin(state.activeCompetencia||getCurrentYearMonth(),DEFAULT_QUOTA,false);
-              }else renderAll();
+              }else{
+                await loadDashboardData(state.activeCompetencia);
+              }
             });
           }
         }catch(fatalErr){
