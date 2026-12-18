@@ -90,6 +90,10 @@
           <input type="password" id="adminPasswordInput" required autocomplete="current-password" placeholder="••••••••" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
         </div>
         <div id="loginErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400">E-mail ou senha inválidos.</div>
+        <div id="loginInfoBox" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300"></div>
+        <div class="flex justify-end">
+          <button type="button" id="btnForgotPassword" class="text-xs font-extrabold text-amber-600 hover:text-amber-500 dark:text-amber-400">Esqueci minha senha</button>
+        </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" id="cancelLoginBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Cancelar</button>
           <button type="submit" id="submitLoginBtn" class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-stone-950 hover:bg-amber-400 disabled:opacity-50">Entrar</button>
@@ -203,13 +207,55 @@
         <label for="newAdminEmailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Adicionar novo admin</label>
         <input type="email" id="newAdminEmailInput" required autocomplete="off" inputmode="email" placeholder="e-mail da pessoa" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
         <button type="submit" id="btnAddAdmin" class="mt-2.5 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-stone-950 hover:bg-amber-400 active:scale-[0.99] transition">Adicionar administrador</button>
-        <p class="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">A pessoa precisa ter usuário no Supabase Auth (Authentication → Users) e entra com o e-mail e a senha dela. Se o e-mail não estiver nesta lista, ela vê a vaquinha só em modo leitura.</p>
+        <p class="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Convide a pessoa em Authentication → Users → Invite user com este mesmo e-mail: ela recebe o link e cria a própria senha ao abrir a Vaquinha. Se o e-mail não estiver nesta lista, ela vê a vaquinha só em modo leitura.</p>
       </form>
 
       <h3 class="mt-6 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quem já é admin</h3>
       <div id="adminsList" class="mt-2.5 grid gap-2"></div>
 
       <p class="mt-4 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-3 text-xs leading-relaxed text-cyan-800 dark:text-cyan-200">Admin pode marcar pagamentos, férias, criar mês e editar PIX/cota. Só o proprietário adiciona ou remove administradores.</p>
+    </div>
+  </div>
+
+  <!-- Modal: Criar / trocar senha -->
+  <div id="passwordModal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="passwordModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">🔑 Crie sua senha</h2>
+          <p id="passwordModalSubtitle" class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Escolha uma senha só sua para entrar na Vaquinha do Café.</p>
+        </div>
+        <button type="button" id="closePasswordModalBtn" aria-label="Fechar" class="shrink-0 rounded-xl bg-rose-600 px-3.5 py-2.5 text-sm font-extrabold text-white hover:bg-rose-500">✕ Sair</button>
+      </div>
+      <form id="passwordForm" class="mt-5 space-y-4">
+        <div id="currentPasswordWrap" class="hidden">
+          <label for="currentPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Senha atual</label>
+          <div class="relative mt-1">
+            <input type="password" id="currentPasswordInput" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 pr-24 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
+            <button type="button" data-toggle-password="currentPasswordInput" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold text-amber-600 hover:bg-amber-500/10 dark:text-amber-400">Mostrar</button>
+          </div>
+        </div>
+        <div>
+          <label for="newPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nova senha</label>
+          <div class="relative mt-1">
+            <input type="password" id="newPasswordInput" required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 pr-24 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
+            <button type="button" data-toggle-password="newPasswordInput" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold text-amber-600 hover:bg-amber-500/10 dark:text-amber-400">Mostrar</button>
+          </div>
+        </div>
+        <div>
+          <label for="confirmPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Confirmar senha</label>
+          <div class="relative mt-1">
+            <input type="password" id="confirmPasswordInput" required minlength="8" autocomplete="new-password" placeholder="Repita a nova senha" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 pr-24 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
+            <button type="button" data-toggle-password="confirmPasswordInput" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold text-amber-600 hover:bg-amber-500/10 dark:text-amber-400">Mostrar</button>
+          </div>
+          <p class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">Mínimo de 8 caracteres. Ninguém vê sua senha, nem o proprietário.</p>
+        </div>
+        <div id="passwordErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelPasswordBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="submit" id="submitPasswordBtn" class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-stone-950 hover:bg-amber-400 disabled:opacity-50">Salvar senha e entrar</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -245,6 +291,7 @@
         <div id="adminSessionBar" class="hidden items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5">
           <span id="adminUserEmailText" class="max-w-[150px] truncate text-xs font-bold text-emerald-300">admin</span>
           <span id="adminRoleBadge" class="hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-extrabold"></span>
+          <button type="button" id="btnChangePassword" class="rounded-lg border border-amber-400/40 bg-amber-400/15 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-200 hover:bg-amber-400/25 active:scale-95 transition">🔑 Senha</button>
           <button type="button" id="btnAdminLogout" class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-500 active:scale-95 transition">🚪 Sair</button>
         </div>
       </div>
@@ -423,6 +470,18 @@
       let supabaseClient = null, chartInstance = null, realtimeChannel = null;
       let pendingRemoveId = null, toastTimeout = null, reloadTimer = null;
       let adminsChannel = null, adminsReloadTimer = null, pendingRemoveAdminEmail = null, sessionApplyPromise = null, sessionApplyEmail = null;
+      let passwordMode = null, passwordWarnedClose = false, passwordSaved = false, passwordModalOpenedForLink = false;
+      // Captura só o TIPO do link (convite/recuperação/erro). Tokens nunca são guardados nem exibidos;
+      // o Supabase usa o hash para criar a sessão e depois limpamos a URL.
+      const initialAuthLink = (function(){
+        try{
+          const hashParams=new URLSearchParams(String(window.location.hash||"").replace(/^#/,""));
+          const queryParams=new URLSearchParams(window.location.search||"");
+          const type=hashParams.get("type")||queryParams.get("type")||"";
+          const hasError=Boolean(hashParams.get("error")||hashParams.get("error_code")||queryParams.get("error")||queryParams.get("error_code"));
+          return { type:(type==="invite"||type==="recovery")?type:"", hasError:hasError };
+        }catch(e){ return {type:"",hasError:false}; }
+      })();
 
       // ===== Utilidades =====
       function getCurrentYearMonth(){ const n=new Date(); return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"); }
@@ -770,6 +829,158 @@
         showToast("Administrador removido. Ele volta ao modo leitura.","🗑️");
       }
 
+
+      // ===== Senha: convite, recuperação e troca =====
+      function clearAuthParamsFromUrl(){
+        try{
+          const url=new URL(window.location.href);
+          url.hash="";
+          ["code","type","error","error_code","error_description"].forEach(k=>url.searchParams.delete(k));
+          window.history.replaceState(null,"",url.pathname+(url.search?url.search:""));
+        }catch(e){}
+      }
+      function clearPasswordFields(){
+        ["currentPasswordInput","newPasswordInput","confirmPasswordInput"].forEach(id=>{
+          const el=document.getElementById(id); if(el){ el.value=""; el.type="password"; }
+        });
+        document.querySelectorAll("[data-toggle-password]").forEach(btn=>{ btn.textContent="Mostrar"; btn.setAttribute("aria-pressed","false"); });
+        const box=document.getElementById("passwordErrorBox");
+        if(box){ box.textContent=""; box.classList.add("hidden"); }
+      }
+      function passwordError(message){
+        const box=document.getElementById("passwordErrorBox");
+        box.textContent=message; box.classList.remove("hidden");
+      }
+      function openPasswordModal(mode){
+        passwordMode=mode; passwordSaved=false;
+        clearPasswordFields();
+        const isChange=mode==="change";
+        document.getElementById("passwordModalTitle").textContent=isChange?"🔑 Trocar senha":"🔑 Crie sua senha";
+        document.getElementById("passwordModalSubtitle").textContent=
+          mode==="invite" ? "Você foi convidado para administrar a Vaquinha do Café. Escolha uma senha só sua para entrar."
+          : mode==="recovery" ? "Escolha uma nova senha para voltar a entrar na Vaquinha do Café."
+          : "Confirme sua senha atual e escolha a nova senha da sua conta.";
+        document.getElementById("currentPasswordWrap").classList.toggle("hidden",!isChange);
+        document.getElementById("submitPasswordBtn").textContent=isChange?"Trocar senha":"Salvar senha e entrar";
+        closeModal("loginModal");
+        openModal("passwordModal");
+        setTimeout(()=>document.getElementById(isChange?"currentPasswordInput":"newPasswordInput").focus(),60);
+      }
+      function closePasswordModal(warnIfUnsaved){
+        const needsSetup=passwordMode==="invite"||passwordMode==="recovery";
+        closeModal("passwordModal");
+        clearPasswordFields();
+        passwordMode=null;
+        if(warnIfUnsaved&&needsSetup&&!passwordSaved&&!passwordWarnedClose){
+          passwordWarnedClose=true;
+          showToast("Ainda falta criar sua senha para entrar da próxima vez. Use \u201CEsqueci minha senha\u201D no login para receber um novo link.","⚠️");
+        }
+      }
+      function showExpiredLinkNotice(){
+        clearAuthParamsFromUrl();
+        openLogin();
+        const info=document.getElementById("loginInfoBox");
+        info.textContent="Esse link expirou ou já foi usado. Peça um novo convite ao proprietário ou toque em \u201CEsqueci minha senha\u201D para receber um novo link. Você continua em modo leitura.";
+        info.classList.remove("hidden");
+      }
+      function handleInitialAuthLink(){
+        if(initialAuthLink.hasError){ showExpiredLinkNotice(); return; }
+        if(!initialAuthLink.type) return;
+        const openIfSession=()=>{
+          if(passwordModalOpenedForLink||passwordSaved) return true;
+          if(state.authEmail){
+            passwordModalOpenedForLink=true;
+            clearAuthParamsFromUrl();
+            openPasswordModal(initialAuthLink.type);
+            return true;
+          }
+          return false;
+        };
+        if(openIfSession()) return;
+        // O Supabase pode terminar de processar o link um instante depois.
+        setTimeout(()=>{ if(!openIfSession()&&!passwordModalOpenedForLink) showExpiredLinkNotice(); },2500);
+      }
+      async function submitPasswordForm(e){
+        e.preventDefault();
+        if(!supabaseClient||!requireOnline()) return;
+        const current=document.getElementById("currentPasswordInput").value;
+        const next=document.getElementById("newPasswordInput").value;
+        const confirm=document.getElementById("confirmPasswordInput").value;
+        const btn=document.getElementById("submitPasswordBtn");
+        document.getElementById("passwordErrorBox").classList.add("hidden");
+        if(next.length<8){ passwordError("A nova senha precisa ter pelo menos 8 caracteres."); return; }
+        if(next!==confirm){ passwordError("As senhas não são iguais. Confira e tente de novo."); return; }
+        if(passwordMode==="change"){
+          if(!current){ passwordError("Digite sua senha atual."); return; }
+          if(next===current){ passwordError("A nova senha precisa ser diferente da atual."); return; }
+        }
+        btn.disabled=true; btn.textContent="Salvando...";
+        try{
+          if(passwordMode==="change"){
+            if(!state.authEmail){ passwordError("Sua sessão expirou. Entre de novo para trocar a senha."); return; }
+            const reauth=await supabaseClient.auth.signInWithPassword({email:state.authEmail,password:current});
+            if(reauth.error){ passwordError("Senha atual incorreta. Nada foi alterado."); return; }
+          }
+          const res=await supabaseClient.auth.updateUser({password:next});
+          if(res.error){
+            const msg=String(res.error.message||"");
+            passwordError(/session|jwt|token|not authenticated|auth/i.test(msg)
+              ? "Sua sessão do link expirou. Peça um novo convite ou use \u201CEsqueci minha senha\u201D para receber um novo link."
+              : "Não foi possível salvar a senha agora. Tente de novo em instantes.");
+            return;
+          }
+          const wasChange=passwordMode==="change";
+          passwordSaved=true;
+          closePasswordModal(false);
+          const user=(res.data&&res.data.user)?res.data.user:null;
+          if(user) await applySession(user);
+          else await checkCurrentSession();
+          if(state.isAdmin){
+            showToast(wasChange?"Senha trocada com sucesso!":"Senha criada! Você entrou como "+roleLabel()+".","🔑");
+            await ensureMonthExistsForAdmin(state.activeCompetencia||getCurrentYearMonth(),DEFAULT_QUOTA,false);
+          }else{
+            showToast(wasChange?"Senha trocada com sucesso!":"Senha criada! Seu e-mail ainda não está na lista de administradores, então você está em modo leitura.","🔑");
+            await loadDashboardData(state.activeCompetencia);
+          }
+        }catch(err){
+          passwordError("Falha de conexão ao salvar a senha. Tente de novo.");
+        }finally{
+          btn.disabled=false;
+          btn.textContent=passwordMode==="change"?"Trocar senha":"Salvar senha e entrar";
+        }
+      }
+      async function forgotPassword(){
+        const email=document.getElementById("adminEmailInput").value.trim();
+        const errorBox=document.getElementById("loginErrorBox");
+        const infoBox=document.getElementById("loginInfoBox");
+        errorBox.classList.add("hidden"); infoBox.classList.add("hidden");
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+          errorBox.textContent="Digite seu e-mail acima para receber o link de nova senha.";
+          errorBox.classList.remove("hidden");
+          document.getElementById("adminEmailInput").focus();
+          return;
+        }
+        if(!supabaseClient||!requireOnline()) return;
+        const btn=document.getElementById("btnForgotPassword");
+        btn.disabled=true; btn.textContent="Enviando...";
+        try{
+          const redirectTo=window.location.origin+window.location.pathname;
+          const res=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:redirectTo});
+          const err=res&&res.error;
+          const isLimit=err&&(Number(err.status)===429||/rate|too many|security purposes|wait/i.test(String(err.message||"")));
+          if(isLimit){
+            infoBox.textContent="Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo.";
+          }else{
+            // Resposta genérica de propósito: não revela se o e-mail tem cadastro.
+            infoBox.textContent="Se esse e-mail tiver cadastro, você receberá um link para criar uma nova senha. Confira sua caixa de entrada e o spam.";
+          }
+          infoBox.classList.remove("hidden");
+        }catch(err){
+          infoBox.textContent="Se esse e-mail tiver cadastro, você receberá um link para criar uma nova senha. Confira sua caixa de entrada e o spam.";
+          infoBox.classList.remove("hidden");
+        }finally{ btn.disabled=false; btn.textContent="Esqueci minha senha"; }
+      }
+
       // ===== Cálculos e WhatsApp =====
       function calculateMetrics(){
         const list=state.participants;
@@ -983,6 +1194,7 @@
       function closeModal(id){ const el=document.getElementById(id); if(el){ el.classList.add("hidden"); el.classList.remove("flex"); } }
       function openLogin(){
         document.getElementById("loginErrorBox").classList.add("hidden");
+        document.getElementById("loginInfoBox").classList.add("hidden");
         document.getElementById("adminPasswordInput").value="";
         openModal("loginModal");
         setTimeout(()=>document.getElementById("adminEmailInput").focus(),60);
@@ -996,6 +1208,23 @@
         document.getElementById("btnAdminLogin").addEventListener("click",openLogin);
         document.getElementById("closeLoginModalBtn").addEventListener("click",()=>closeModal("loginModal"));
         document.getElementById("cancelLoginBtn").addEventListener("click",()=>closeModal("loginModal"));
+        document.getElementById("btnForgotPassword").addEventListener("click",forgotPassword);
+        document.getElementById("passwordForm").addEventListener("submit",submitPasswordForm);
+        document.getElementById("closePasswordModalBtn").addEventListener("click",()=>closePasswordModal(true));
+        document.getElementById("cancelPasswordBtn").addEventListener("click",()=>closePasswordModal(true));
+        document.querySelectorAll("[data-toggle-password]").forEach(btn=>{
+          btn.addEventListener("click",()=>{
+            const input=document.getElementById(btn.dataset.togglePassword); if(!input) return;
+            const showing=input.type==="text";
+            input.type=showing?"password":"text";
+            btn.textContent=showing?"Mostrar":"Ocultar";
+            btn.setAttribute("aria-pressed",showing?"false":"true");
+            input.focus();
+          });
+        });
+        document.getElementById("btnChangePassword").addEventListener("click",()=>{
+          if(state.authEmail) openPasswordModal("change");
+        });
 
         document.getElementById("loginForm").addEventListener("submit",async(e)=>{
           e.preventDefault(); if(!supabaseClient||!requireOnline()) return;
@@ -1030,7 +1259,7 @@
           state.adminRole=""; state.admins=[]; state.adminsSqlMissing=false; state.roleChecked=true;
           state.connectionMode=navigator.onLine?"PUBLIC":"OFFLINE";
           if(state.alertMessage&&state.alertMessage.indexOf("administrador")>-1) state.alertMessage="";
-          closeModal("adminsModal");
+          closeModal("adminsModal"); closePasswordModal(false);
           renderAll(); showToast("Sessão encerrada. Modo leitura ativo.","🔒");
         });
         document.getElementById("btnOpenAdmins").addEventListener("click",openAdminsModal);
@@ -1123,6 +1352,7 @@
           modal.addEventListener("click",(e)=>{
             if(e.target!==modal) return;
             if(modal.id==="adminsModal") pendingRemoveAdminEmail=null;
+            if(modal.id==="passwordModal"){ closePasswordModal(true); return; }
             closeModal(modal.id);
           });
         });
@@ -1132,7 +1362,10 @@
         document.addEventListener("keydown",(e)=>{
           if(e.key!=="Escape") return;
           pendingRemoveAdminEmail=null;
-          document.querySelectorAll("[data-modal]").forEach(m=>{ if(!m.classList.contains("hidden")) closeModal(m.id); });
+          document.querySelectorAll("[data-modal]").forEach(m=>{
+            if(m.classList.contains("hidden")) return;
+            if(m.id==="passwordModal") closePasswordModal(true); else closeModal(m.id);
+          });
         });
 
         // Barra inferior do celular
@@ -1245,9 +1478,25 @@
           await checkCurrentSession();
           await loadDashboardData(state.activeCompetencia);
           subscribeRealtime();
+          handleInitialAuthLink();
           if(supabaseClient){
             supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
               const user=session?session.user:null;
+              if(_event==="PASSWORD_RECOVERY"&&user&&!passwordSaved){
+                passwordModalOpenedForLink=true;
+                clearAuthParamsFromUrl();
+                await applySession(user);
+                openPasswordModal("recovery");
+                return;
+              }
+              if(initialAuthLink.type&&user&&!passwordModalOpenedForLink&&!passwordSaved){
+                passwordModalOpenedForLink=true;
+                clearAuthParamsFromUrl();
+                await applySession(user);
+                await loadDashboardData(state.activeCompetencia);
+                openPasswordModal(initialAuthLink.type);
+                return;
+              }
               const email=user?normalizeEmail(user.email):"";
               if(email===state.authEmail&&state.roleChecked){ renderAll(); return; }
               const wasAdmin=state.isAdmin;
