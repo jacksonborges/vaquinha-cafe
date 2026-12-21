@@ -1,7 +1,7 @@
 // Vaquinha do Café — service worker
 // Cacheia SOMENTE o app shell, ícones, manifest e CDNs estáticos.
 // NUNCA cacheia chamadas ao Supabase (API/Auth/Realtime): sempre rede.
-const CACHE_NAME = "vaquinha-cafe-v5";
+const CACHE_NAME = "vaquinha-cafe-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
