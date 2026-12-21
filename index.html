@@ -461,6 +461,7 @@
       <div id="comprasList" class="mt-2 divide-y divide-slate-200 dark:divide-slate-700/70"></div>
       <p id="comprasEmpty" class="hidden py-6 text-center text-sm text-slate-500 dark:text-slate-400">Nenhuma compra lançada neste mês ainda.</p>
       <button type="button" id="btnNovaCompra" class="mt-4 hidden w-full items-center justify-center gap-2 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-3.5 text-sm font-extrabold text-amber-700 shadow-sm hover:bg-amber-500/25 active:scale-[0.99] transition dark:text-amber-300">＋ Nova compra com cupons</button>
+      <button type="button" id="btnCopyComprasWhatsApp" class="mt-3 hidden w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 active:scale-[0.99] transition"><span>📋 Copiar Mensagem WhatsApp</span></button>
     </section>
 
     <!-- Gráfico + PIX -->
@@ -933,6 +934,11 @@
         const showNova=state.isAdmin&&!state.comprasSqlMissing;
         btnNova.classList.toggle("hidden",!showNova);
         btnNova.classList.toggle("flex",showNova);
+        const btnCopyCompras=document.getElementById("btnCopyComprasWhatsApp");
+        if(btnCopyCompras){
+          btnCopyCompras.classList.toggle("hidden",!showNova);
+          btnCopyCompras.classList.toggle("flex",showNova);
+        }
 
         const list=document.getElementById("comprasList");
         const empty=document.getElementById("comprasEmpty");
@@ -1482,6 +1488,36 @@
         return lines.join("\n");
       }
 
+      // Mensagem de anúncio das compras realizadas, com link do sistema.
+      function buildComprasWhatsAppMessage(){
+        const m=calculateMetrics();
+        const compras=state.compras||[];
+        const lines=["☕ *Vaquinha do Café — Compras realizadas!* 🧾","",
+          "Pessoal, as compras do mês já foram realizadas e os cupons estão anexados no sistema para conferência:",""];
+        compras.forEach(function(compra){
+          const cupons=Array.isArray(compra.cupons)?compra.cupons:[];
+          const descricao=String(compra.descricao||"Compra").trim()||"Compra";
+          const local=String(compra.local||"").trim();
+          const localPart=(local&&normalizeText(local)!==normalizeText(descricao))?" ("+local+")":"";
+          const cuponsPart=cupons.length?("("+cupons.length+(cupons.length===1?" cupom":" cupons")+")"):"(sem cupom anexado)";
+          lines.push("🛒 *"+descricao+"*"+localPart+" — "+formatCompraDate(compra.data_compra)+" — "+formatBRL(compra.valor)+" "+cuponsPart);
+        });
+        lines.push("",
+          "💰 Arrecadado: "+formatBRL(m.arrecadado),
+          "🧾 Total das compras: "+formatBRL(m.comprasTotal),
+          "📌 Saldo: "+formatBRL(m.saldo),"",
+          "👉 Acessem o sistema para ver os cupons e a prestação de contas completa:",
+          "🔗 "+window.location.origin+window.location.pathname);
+        return lines.join("\n");
+      }
+      function copyComprasWhatsApp(){
+        if(!state.compras||!state.compras.length){
+          showToast("Ainda não há compra lançada neste mês para anunciar.","🧾");
+          return;
+        }
+        copyToClipboard(buildComprasWhatsAppMessage(),"Mensagem das compras copiada para o WhatsApp!");
+      }
+
       // ===== Renderização =====
       function renderHeaderAndControls(){
         const mesTitle=formatCompetenciaPT(state.activeCompetencia);
@@ -1674,6 +1710,7 @@
         });
         document.getElementById("btnCopyPix").addEventListener("click",()=>copyToClipboard(currentPix(),"Chave PIX copiada!"));
         document.getElementById("btnCopyWhatsApp").addEventListener("click",()=>copyToClipboard(buildWhatsAppSummary(),"Mensagem copiada para o WhatsApp!"));
+        document.getElementById("btnCopyComprasWhatsApp").addEventListener("click",copyComprasWhatsApp);
         document.getElementById("btnAdminLogin").addEventListener("click",openLogin);
         document.getElementById("closeLoginModalBtn").addEventListener("click",()=>closeModal("loginModal"));
         document.getElementById("cancelLoginBtn").addEventListener("click",()=>closeModal("loginModal"));
