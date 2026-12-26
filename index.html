@@ -461,7 +461,10 @@
       <div id="comprasList" class="mt-2 divide-y divide-slate-200 dark:divide-slate-700/70"></div>
       <p id="comprasEmpty" class="hidden py-6 text-center text-sm text-slate-500 dark:text-slate-400">Nenhuma compra lançada neste mês ainda.</p>
       <button type="button" id="btnNovaCompra" class="mt-4 hidden w-full items-center justify-center gap-2 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-3.5 text-sm font-extrabold text-amber-700 shadow-sm hover:bg-amber-500/25 active:scale-[0.99] transition dark:text-amber-300">＋ Nova compra com cupons</button>
-      <button type="button" id="btnCopyComprasWhatsApp" class="mt-3 hidden w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 active:scale-[0.99] transition"><span>📋 Copiar Mensagem WhatsApp</span></button>
+      <div id="comprasWhatsAppActions" class="mt-3 hidden flex-col gap-2">
+        <button type="button" id="btnSendComprasWhatsApp" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 active:scale-[0.99] transition"><span>📲 Enviar no WhatsApp</span></button>
+        <button type="button" id="btnCopyComprasWhatsApp" class="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600/50 bg-emerald-600/10 px-4 py-2.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-600/20 active:scale-[0.99] transition dark:text-emerald-300"><span>📋 Copiar mensagem</span></button>
+      </div>
     </section>
 
     <!-- Gráfico + PIX -->
@@ -485,10 +488,13 @@
               <button type="button" id="btnCopyPix" class="shrink-0 rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold text-stone-950 shadow hover:bg-amber-400 active:scale-95 transition">📋 Copiar Chave PIX</button>
             </div>
           </div>
-          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Envie o resumo atualizado diretamente no grupo do WhatsApp com lista de pagantes, pendentes, integrantes em férias e a chave PIX.</p>
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Toque em Enviar no WhatsApp: o Zap abre com o resumo prontinho — lista de pagantes, pendentes, integrantes em férias e a chave PIX — é só escolher o grupo e enviar.</p>
         </div>
         <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
-          <button type="button" id="btnCopyWhatsApp" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 active:scale-[0.99] transition"><span>📱 Copiar Mensagem WhatsApp</span></button>
+          <div class="flex flex-col gap-2">
+            <button type="button" id="btnSendWhatsApp" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 active:scale-[0.99] transition"><span>📲 Enviar no WhatsApp</span></button>
+            <button type="button" id="btnCopyWhatsApp" class="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600/50 bg-emerald-600/10 px-4 py-2.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-600/20 active:scale-[0.99] transition dark:text-emerald-300"><span>📋 Copiar mensagem</span></button>
+          </div>
         </div>
       </div>
     </section>
@@ -934,10 +940,10 @@
         const showNova=state.isAdmin&&!state.comprasSqlMissing;
         btnNova.classList.toggle("hidden",!showNova);
         btnNova.classList.toggle("flex",showNova);
-        const btnCopyCompras=document.getElementById("btnCopyComprasWhatsApp");
-        if(btnCopyCompras){
-          btnCopyCompras.classList.toggle("hidden",!showNova);
-          btnCopyCompras.classList.toggle("flex",showNova);
+        const comprasWhatsAppActions=document.getElementById("comprasWhatsAppActions");
+        if(comprasWhatsAppActions){
+          comprasWhatsAppActions.classList.toggle("hidden",!showNova);
+          comprasWhatsAppActions.classList.toggle("flex",showNova);
         }
 
         const list=document.getElementById("comprasList");
@@ -1517,6 +1523,21 @@
         }
         copyToClipboard(buildComprasWhatsAppMessage(),"Mensagem das compras copiada para o WhatsApp!");
       }
+      // Abre o WhatsApp já com a mensagem pronta: a pessoa escolhe a
+      // conversa/grupo e toca em enviar (o Zap não envia sozinho).
+      function openWhatsAppWithMessage(message){
+        window.location.href="https://wa.me/?text="+encodeURIComponent(message);
+      }
+      function sendWhatsAppSummary(){
+        openWhatsAppWithMessage(buildWhatsAppSummary());
+      }
+      function sendComprasWhatsApp(){
+        if(!state.compras||!state.compras.length){
+          showToast("Ainda não há compra lançada neste mês para anunciar.","🧾");
+          return;
+        }
+        openWhatsAppWithMessage(buildComprasWhatsAppMessage());
+      }
 
       // ===== Renderização =====
       function renderHeaderAndControls(){
@@ -1709,7 +1730,9 @@
           applyTheme(document.documentElement.classList.contains("dark")?"light":"dark"); renderChart();
         });
         document.getElementById("btnCopyPix").addEventListener("click",()=>copyToClipboard(currentPix(),"Chave PIX copiada!"));
+        document.getElementById("btnSendWhatsApp").addEventListener("click",sendWhatsAppSummary);
         document.getElementById("btnCopyWhatsApp").addEventListener("click",()=>copyToClipboard(buildWhatsAppSummary(),"Mensagem copiada para o WhatsApp!"));
+        document.getElementById("btnSendComprasWhatsApp").addEventListener("click",sendComprasWhatsApp);
         document.getElementById("btnCopyComprasWhatsApp").addEventListener("click",copyComprasWhatsApp);
         document.getElementById("btnAdminLogin").addEventListener("click",openLogin);
         document.getElementById("closeLoginModalBtn").addEventListener("click",()=>closeModal("loginModal"));
